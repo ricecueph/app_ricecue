@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Main dialog content -->
+    <LinearLayout
+        android:id="@+id/main_content_paddy"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:paddingTop="48dp"
+        android:background="@drawable/dialog_background"
+        android:gravity="center_horizontal"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="45dp"
+        android:layout_marginTop="60dp">
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Terms and Condition"
+            android:fontFamily="@font/poppins"
+            android:textSize="20sp"
+            android:textColor="#FF9800"
+            android:textStyle="bold"
+            android:layout_marginTop="55dp"
+            android:layout_marginBottom="5dp"
+            android:gravity="center"
+            android:textAlignment="center"
+            android:singleLine="true"
+            android:ellipsize="none" />
+
+        <!-- SCROLLABLE CONTENT WITH BACKGROUND -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/contentCard"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginStart="0dp"
+            android:layout_marginEnd="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="16dp"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="4dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:strokeColor="#136232"
+            app:strokeWidth="2dp">
+
+            <ScrollView
+                android:id="@+id/scrollView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:background="#F8FDF4">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <!-- ACCEPTANCE OF TERMS -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="8dp">
+
+                        <TextView
+                            android:id="@+id/tvAcceptanceTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Acceptance of Terms"
+                            android:fontFamily="@font/poppins"
+                            android:textColor="#136232"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvAcceptanceContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="By using RiceCue, you signify that you have read, understood, and agree to be bound by these Terms and Conditions. If you do not agree with any part of the agreement, you must refrain from using the application."
+                        android:textColor="#333333"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="14sp"
+                        android:justificationMode="inter_word"
+                        android:lineSpacingExtra="4dp"
+                        android:layout_marginBottom="16dp"
+                        tools:targetApi="o" />
+
+                    <!-- DESCRIPTION OF SERVICE -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="8dp">
+
+                        <TextView
+                            android:id="@+id/tvDescriptionTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Description of Service"
+                            android:textColor="#136232"
+                            android:fontFamily="@font/poppins"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvDescriptionContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="RiceCue is a technological platform intended to support agricultural productivity and decision management among farmers through:\n\n• Detection of rice leaf diseases through image processing;\n• Provision of appropriate treatment recommendations;\n• Integration with data visualization for disease occurrences and;\n• A web-based administrative dashboard for monitoring and analyzing data.\n\nRiceCue serves as a decision-support tool and is not a replacement for professional agricultural advice or expert diagnosis."
+                        android:textColor="#333333"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="14sp"
+                        android:justificationMode="inter_word"
+                        android:lineSpacingExtra="4dp"
+                        android:layout_marginBottom="16dp" />
+
+                    <!-- USER OBLIGATIONS -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="8dp">
+
+                        <TextView
+                            android:id="@+id/tvObligationsTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="User Obligations"
+                            android:fontFamily="@font/poppins"
+                            android:textColor="#136232"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvObligationsContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="By registering and using RiceCue, you agree to:\n\n• Provide accurate and truthful information during registration;\n• Use the app solely for lawful agricultural practices and research purposes;\n• Safeguard your account credentials, including your mobile number and passcode; and\n• Refrain from any unauthorized, harmful, or fraudulent activity.\n\nViolation of these obligations may result in account suspension or termination."
+                        android:textColor="#333333"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="14sp"
+                        android:justificationMode="inter_word"
+                        android:lineSpacingExtra="4dp"
+                        android:layout_marginBottom="16dp" />
+
+                    <!-- DATA COLLECTION AND USAGE -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="8dp">
+
+                        <TextView
+                            android:id="@+id/tvDataCollectionTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Data Collection and Usage"
+                            android:textColor="#136232"
+                            android:fontFamily="@font/poppins"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvDataCollectionContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="RiceCue collects and processes limited user data to provide accurate service and improve system performance. This includes:\n\n• Account information, such as mobile number, and land information;\n• Image Data: Geo-tagging to map and locate the captured area;\n• Usage Data: App activity logs for system improvement.\n\nAll data are used strictly for agricultural research, application enhancement purpose, and in compliance with Republic Act (R.A. 10173). RiceCue does not sell or share personal information with third parties for commercial use."
+                        android:textColor="#333333"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="14sp"
+                        android:justificationMode="inter_word"
+                        android:lineSpacingExtra="4dp"
+                        android:layout_marginBottom="16dp" />
+
+                    <!-- DATA STORAGE AND SECURITY -->
+                    <TextView
+                        android:id="@+id/tvStorageTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Data Storage and Security"
+                        android:textColor="#136232"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
+
+                    <TextView
+                        android:id="@+id/tvStorageContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="All user data are securely stored in cloud-based systems (Google Firebase) via Firebase and Firebase Storage, protected through encryption and access control. Only authorized personnel from the RiceCue development team in coordination with the Tayabas City Agriculture Office can access stored data for research or monitoring purposes. Data are retained only as long as necessary for the purposes stated and are securely deleted afterward."
+                        android:textColor="#333333"
+                        android:textSize="14sp"
+                        android:fontFamily="@font/poppins"
+                        android:justificationMode="inter_word"
+                        android:lineSpacingExtra="4dp"
+                        android:layout_marginBottom="16dp" />
+
+                    <!-- USER RIGHTS -->
+                    <TextView
+                        android:id="@+id/tvUserRightsTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="User Rights"
+                        android:fontFamily="@font/poppins"
+                        android:textColor="#136232"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
+
+                    <TextView
+                        android:id="@+id/tvUserRightsContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="In compliance with the Data Privacy Act of 2012, users have the right to:\n\n• Be informed about data processing and use;\n• Access and request correction of their stored information;\n• Withdraw consent and request data deletion; and\n• File complaints in the event of misuse or breach.\n\nRequests may be made through the contact information provided below."
+                        android:textColor="#333333"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="14sp"
+                        android:justificationMode="inter_word"
+                        android:lineSpacingExtra="4dp"
+                        android:layout_marginBottom="16dp" />
+
+                    <!-- INTELLECTUAL PROPERTY -->
+                    <TextView
+                        android:id="@+id/tvIntellectualTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Intellectual Property"
+                        android:textColor="#136232"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
+
+                    <TextView
+                        android:id="@+id/tvIntellectualContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="All software, components, designs, content, and trademarks associated with RiceCue are the intellectual property of the RiceCue Development Team and Tayabas City Agriculture Office. Unauthorized reproduction, modification, or distribution is strictly prohibited."
+                        android:textColor="#333333"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="14sp"
+                        android:justificationMode="inter_word"
+                        android:lineSpacingExtra="4dp"
+                        android:layout_marginBottom="16dp" />
+
+                    <!-- LIMITATION OF LIABILITY -->
+                    <TextView
+                        android:id="@+id/tvLiabilityTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Limitation of Liability"
+                        android:textColor="#136232"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
+
+                    <TextView
+                        android:id="@+id/tvLiabilityContent"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="RiceCue strives for accuracy but is provided on an 'as-is' basis. The developers and affiliated institutions are not liable for:\n\n• Errors or inaccuracies in disease detection results;\n• Any losses or damages resulting from reliance on app recommendations; or\n• System interruptions, delays, or data loss.\n\nUsers are encouraged to consult agricultural experts to verify results."
+                        android:textColor="#333333"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="14sp"
+                        android:justificationMode="inter_word"
+                        android:lineSpacingExtra="4dp"
+                        android:layout_marginBottom="16dp" />
+
+                    <!-- CONTACT INFORMATION -->
+                    <TextView
+                        android:id="@+id/tvContactTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Contact Information"
+                        android:fontFamily="@font/poppins"
+                        android:textColor="#136232"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="8dp" />
+
+                    <TextView
+                        android:id="@+id/tvContactIntro"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="For inquiries, feedback, or data privacy concerns, please contact:"
+                        android:textColor="#333333"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="14sp"
+                        android:lineSpacingExtra="4dp"
+                        android:layout_marginBottom="12dp" />
+
+                    <!-- Email Contact -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="8dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_email_yellow"
+                            android:layout_marginEnd="12dp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="itsricecue@gmail.com"
+                            android:textColor="#333333"
+                            android:fontFamily="@font/poppins"
+                            android:textSize="14sp" />
+
+                    </LinearLayout>
+
+                    <!-- University Contact -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="8dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_graduate"
+                            android:layout_marginEnd="12dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Southern Luzon State University"
+                            android:textColor="#333333"
+                            android:fontFamily="@font/poppins"
+                            android:textSize="14sp" />
+
+                    </LinearLayout>
+
+                    <!-- Location Contact -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="32dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_location_yellow"
+                            android:layout_marginEnd="12dp" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Tayabas City Agriculture Office"
+                            android:textColor="#333333"
+                            android:fontFamily="@font/poppins"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <!-- CHECKBOX -->
+                    <CheckBox
+                        android:id="@+id/cbAgree"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:buttonTint="#FDA800"
+                        android:fontFamily="@font/poppins"
+                        android:text="I agree with the Terms and Conditions"
+                        android:textColor="#136232"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:layout_marginBottom="1dp" />
+                </LinearLayout>
+
+            </ScrollView>
+
+        </androidx.cardview.widget.CardView>
+
+        <!-- CONTINUE BUTTON -->
+        <LinearLayout
+            android:id="@+id/btnContinue"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
+            android:layout_marginBottom="1dp"
+            android:background="@drawable/button_rectangle"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/poppins"
+                android:text="Continue"
+                android:textColor="#151F28"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <androidx.cardview.widget.CardView
+        android:layout_width="118dp"
+        android:layout_height="118dp"
+        android:layout_centerHorizontal="true"
+        android:layout_alignTop="@id/main_content_paddy"
+        android:layout_marginTop="-60dp"
+        app:cardCornerRadius="64dp"
+        app:cardBackgroundColor="#E1EFD8"
+        app:cardElevation="8dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/circle_background">
+
+            <ImageView
+                android:id="@+id/ic_termscondition_paddy"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_marginStart="5dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_termscondition"
+                android:scaleType="fitCenter"
+                android:contentDescription="Terms and condition icon" />
+
+        </FrameLayout>
+
+    </androidx.cardview.widget.CardView>
+
+</RelativeLayout>

@@ -1,0 +1,74 @@
+<resources>
+    <string name="RiceCue">RiceCue</string>
+    <string name="prompt_select_barangay">Select Barangay</string>
+
+    <string-array name="barangay_array">
+        <item>Select Barangay</item>
+        <item>Alitao</item>
+        <item>Alsam Ibaba</item>
+        <item>Alsam Ilaya</item>
+        <item>Alupay</item>
+        <item>Angeles Zone I</item>
+        <item>Angeles Zone II</item>
+        <item>Angeles Zone III</item>
+        <item>Angeles Zone IV</item>
+        <item>Angustias Zone I</item>
+        <item>Angustias Zone II</item>
+        <item>Angustias Zone III</item>
+        <item>Angustias Zone IV</item>
+        <item>Anos</item>
+        <item>Ayaas</item>
+        <item>Baguio</item>
+        <item>Banilad</item>
+        <item>Bukal Ibaba</item>
+        <item>Bukal Ilaya</item>
+        <item>Calantas</item>
+        <item>Calumpang</item>
+        <item>Camaysa</item>
+        <item>Dapdap</item>
+        <item>Domoit Kanluran</item>
+        <item>Domoit Silangan</item>
+        <item>Gibanga</item>
+        <item>Ibas</item>
+        <item>Ilasan Ibaba</item>
+        <item>Ilasan Ilaya</item>
+        <item>Ipilan</item>
+        <item>Isabang</item>
+        <item>Katigan Kanluran</item>
+        <item>Katigan Silangan</item>
+        <item>Lakawan</item>
+        <item>Lalo</item>
+        <item>Lawigue</item>
+        <item>Lita</item>
+        <item>Malaoa</item>
+        <item>Masin</item>
+        <item>Mate</item>
+        <item>Mateuna</item>
+        <item>Mayowe</item>
+        <item>Nangka Ibaba</item>
+        <item>Nangka Ilaya</item>
+        <item>Opias</item>
+        <item>Ibabang Palale</item>
+        <item>Ilayang Palale</item>
+        <item>Kanlurang Palale</item>
+        <item>Silangang Palale</item>
+        <item>Pandakaki</item>
+        <item>Pook</item>
+        <item>Potol</item>
+        <item>San Diego Zone I</item>
+        <item>San Diego Zone II</item>
+        <item>San Diego Zone III</item>
+        <item>San Diego Zone IV</item>
+        <item>San Isidro Zone I</item>
+        <item>San Isidro Zone II</item>
+        <item>San Isidro Zone III</item>
+        <item>San Isidro Zone IV</item>
+        <item>San Roque Zone I</item>
+        <item>San Roque Zone II</item>
+        <item>Talolong</item>
+        <item>Tamlong</item>
+        <item>Tongko</item>
+        <item>Valencia</item>
+        <item>Wakas</item>
+    </string-array>
+</resources>

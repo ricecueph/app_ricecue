@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!-- Main dialog content -->
+    <LinearLayout
+        android:id="@+id/maincontent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:paddingTop="48dp"
+        android:background="@drawable/dialog_background"
+        android:gravity="center_horizontal"
+        android:layout_marginTop="60dp">
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/tv_disease_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sheath Blight"
+            android:fontFamily="@font/poppins"
+            android:textSize="24sp"
+            android:textColor="#FF9800"
+            android:textStyle="bold"
+            android:layout_marginTop="50dp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Accuracy Row -->
+<!--        <LinearLayout-->
+<!--            android:id="@+id/layoutaccuracy"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:orientation="horizontal"-->
+<!--            android:layout_marginBottom="8dp">-->
+
+<!--            <TextView-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:fontFamily="@font/poppins"-->
+<!--                android:text="Accuracy:"-->
+<!--                android:textSize="16sp"-->
+<!--                android:textColor="#333333"-->
+<!--                android:textStyle="bold" />-->
+
+<!--            <TextView-->
+<!--                android:id="@+id/tv_accuracy"-->
+<!--                android:layout_width="wrap_content"-->
+<!--                android:layout_height="wrap_content"-->
+<!--                android:text="99%"-->
+<!--                android:fontFamily="@font/poppins"-->
+<!--                android:textStyle="bold"-->
+<!--                android:textSize="16sp"-->
+<!--                android:textColor="#136232"-->
+<!--                android:layout_marginStart="16dp" />-->
+
+<!--        </LinearLayout>-->
+
+        <!-- Severity Row -->
+        <LinearLayout
+            android:id="@+id/layout_severity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Severity:"
+                android:fontFamily="@font/poppins"
+                android:textSize="16sp"
+                android:textColor="#333333"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_severity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_moderate"
+                android:paddingHorizontal="12dp"
+                android:layout_marginStart="12dp"
+                android:paddingVertical="4dp"
+                android:text="Moderate"
+                android:textColor="#F49A47"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Extent of Damage Label -->
+        <TextView
+            android:id="@+id/label_damage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Extent of Damage:"
+            android:textSize="16sp"
+            android:fontFamily="@font/poppins"
+            android:textColor="#333333"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Slider Container -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp">
+
+            <!-- 0% Label -->
+            <TextView
+                android:id="@+id/tv_min_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0%"
+                android:textSize="14sp"
+                android:fontFamily="@font/poppins"
+                android:textColor="#333333"
+                android:textStyle="bold"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true" />
+
+            <!-- 100% Label -->
+            <TextView
+                android:id="@+id/tv_max_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="100%"
+                android:textSize="14sp"
+                android:fontFamily="@font/poppins"
+                android:textColor="#333333"
+                android:textStyle="bold"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true" />
+
+            <!-- SeekBar -->
+            <SeekBar
+                android:id="@+id/seekbar_damage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toEndOf="@id/tv_min_label"
+                android:layout_toStartOf="@id/tv_max_label"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:max="100"
+                android:progress="20"
+                android:progressTint="#136232"
+                android:thumbTint="#136232"
+                android:progressBackgroundTint="#C8E6C9" />
+
+        </RelativeLayout>
+
+        <!-- Continue Button -->
+        <Button
+            android:id="@+id/btn_continue"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:fontFamily="@font/poppins"
+            android:text="Continue"
+            android:textSize="18sp"
+            android:textColor="#111827"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:background="@drawable/button" />
+
+    </LinearLayout>
+
+    <!-- Check icon container positioned at the top center -->
+    <FrameLayout
+        android:layout_width="128dp"
+        android:layout_height="128dp"
+        android:layout_centerHorizontal="true"
+        android:layout_alignTop="@id/maincontent"
+        android:layout_marginTop="-59dp"
+        android:elevation="8dp">
+
+        <ImageView
+            android:id="@+id/ic_alert_check"
+            android:layout_width="128dp"
+            android:layout_height="128dp"
+            android:layout_gravity="center"
+            android:src="@drawable/alert_check"
+            android:scaleType="fitCenter"
+            android:contentDescription="Success check mark" />
+
+    </FrameLayout>
+
+</RelativeLayout>

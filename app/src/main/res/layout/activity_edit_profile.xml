@@ -1,0 +1,895 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bgpatternwhite"
+    tools:context=".Edit_Profile">
+
+    <!-- Back Button -->
+    <LinearLayout
+        android:id="@+id/backButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:clickable="true"
+        android:focusable="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="#FFA500" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="back"
+            android:textColor="#FFA500"
+            android:textSize="16sp"
+            android:fontFamily="@font/poppins" />
+    </LinearLayout>
+
+    <!-- Scrollable Content -->
+    <ScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintTop_toBottomOf="@id/backButton"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="1dp">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="10dp">
+
+            <!-- Profile Image Container -->
+            <LinearLayout
+                android:id="@+id/profile_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:layout_marginBottom="1dp"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="28dp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
+
+                <!-- Profile Picture with Border (Clickable for Upload) -->
+                <RelativeLayout
+                    android:layout_width="160dp"
+                    android:layout_height="160dp"
+                    android:layout_marginBottom="20dp">
+
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/profile_picture_container"
+                        android:layout_width="160dp"
+                        android:layout_height="160dp"
+                        app:cardCornerRadius="80dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="#136232"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackgroundBorderless">
+
+                        <androidx.cardview.widget.CardView
+                            android:layout_width="146dp"
+                            android:layout_height="146dp"
+                            android:layout_gravity="center"
+                            app:cardCornerRadius="73dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#E1EFD8">
+
+                            <ImageView
+                                android:id="@+id/profile_image"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:src="@drawable/placeholder_square"
+                                android:scaleType="centerCrop"
+                                android:background="#FFFFFF" />
+                        </androidx.cardview.widget.CardView>
+                    </androidx.cardview.widget.CardView>
+
+                    <!-- Camera/Edit Icon Overlay -->
+                    <androidx.cardview.widget.CardView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_alignEnd="@id/profile_picture_container"
+                        android:layout_alignBottom="@id/profile_picture_container"
+                        android:layout_marginEnd="4dp"
+                        android:layout_marginBottom="4dp"
+                        app:cardCornerRadius="22dp"
+                        app:cardElevation="4dp"
+                        app:cardBackgroundColor="#136232">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/icon_camera_edit"
+                            app:tint="#FDA800" />
+                    </androidx.cardview.widget.CardView>
+                </RelativeLayout>
+
+                <!-- User Name -->
+                <TextView
+                    android:id="@+id/userName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Loading..."
+                    android:textSize="24sp"
+                    android:textColor="#FF9800"
+                    android:fontFamily="@font/poppins"
+                    android:textStyle="bold" />
+
+                <!-- Mobile Number Text -->
+                <TextView
+                    android:id="@+id/mobilenumber"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Loading..."
+                    android:textSize="16sp"
+                    android:textColor="#151F28"
+                    android:fontFamily="@font/poppins"
+                    android:layout_marginTop="-3dp"
+                    android:layout_marginBottom="2dp" />
+            </LinearLayout>
+
+            <!-- Personal Information Section -->
+            <LinearLayout
+                android:id="@+id/personalInfoSection"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="1dp"
+                android:layout_marginEnd="24dp"
+                android:orientation="vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/profile_section">
+
+                <!-- Personal Information Header -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="12dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_profile_circle"
+                        android:layout_marginEnd="8dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Personal Information"
+                        android:textColor="#1B5E3F"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Change Name Container -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="8dp">
+
+                    <!-- Change Name Header -->
+                    <LinearLayout
+                        android:id="@+id/btnChangeName"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:background="@drawable/edit_item_background"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:gravity="center_vertical"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Change Name"
+                            android:textColor="#1B5E3F"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_edit" />
+                    </LinearLayout>
+
+                    <!-- Change Name Content (Expandable) -->
+                    <LinearLayout
+                        android:id="@+id/change_name_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/lightgreenbg"
+                        android:orientation="vertical"
+                        android:padding="16dp"
+                        android:layout_marginTop="-10dp"
+                        android:visibility="gone">
+
+                        <!-- First Name -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/edittext"
+                            android:padding="16dp"
+                            android:layout_marginBottom="12dp">
+
+                            <EditText
+                                android:id="@+id/edit_first_name"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:hint="First Name"
+                                android:textSize="16sp"
+                                android:textColor="#151F28"
+                                android:textColorHint="#9E9E9E"
+                                android:fontFamily="@font/poppins"
+                                android:background="@null" />
+                        </LinearLayout>
+
+                        <!-- Middle Name -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/edittext"
+                            android:padding="16dp"
+                            android:layout_marginBottom="12dp">
+
+                            <EditText
+                                android:id="@+id/edit_middle_name"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:hint="Middle Name"
+                                android:textSize="16sp"
+                                android:textColor="#151F28"
+                                android:textColorHint="#9E9E9E"
+                                android:fontFamily="@font/poppins"
+                                android:background="@null" />
+                        </LinearLayout>
+
+                        <!-- Last Name -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/edittext"
+                            android:padding="16dp"
+                            android:layout_marginBottom="12dp">
+
+                            <EditText
+                                android:id="@+id/edit_last_name"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:hint="Last Name"
+                                android:textSize="16sp"
+                                android:textColor="#151F28"
+                                android:textColorHint="#9E9E9E"
+                                android:fontFamily="@font/poppins"
+                                android:background="@null" />
+                        </LinearLayout>
+
+                        <!-- Save Button -->
+                        <LinearLayout
+                            android:id="@+id/save_name_button"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:background="@drawable/button_rectangle"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:src="@drawable/ic_save"
+                                android:layout_marginEnd="8dp"
+                                app:tint="#151F28" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Save"
+                                android:textStyle="bold"
+                                android:textSize="16sp"
+                                android:textColor="#151F28"
+                                android:fontFamily="@font/poppins" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Change Address Container -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="8dp">
+
+                    <!-- Change Address Header -->
+                    <LinearLayout
+                        android:id="@+id/btnChangeAddress"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:background="@drawable/edit_item_background"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:gravity="center_vertical"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Change Address"
+                            android:textColor="#1B5E3F"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_edit" />
+                    </LinearLayout>
+
+                    <!-- Change Address Content (Expandable) -->
+                    <!-- Change Address Content (Expandable) -->
+                    <LinearLayout
+                        android:id="@+id/change_address_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/lightgreenbg"
+                        android:orientation="vertical"
+                        android:layout_marginTop="-10dp"
+                        android:padding="16dp"
+                        android:visibility="gone">
+
+                        <!-- Street & House Number Label -->
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Street &amp; House Number:"
+                            android:textColor="#FDA800"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:fontFamily="@font/poppins"
+                            android:layout_marginBottom="8dp" />
+
+                        <!-- Street & House Number Input -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/edittext"
+                            android:padding="16dp"
+                            android:layout_marginBottom="12dp">
+
+                            <EditText
+                                android:id="@+id/edit_street"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:hint="(optional)"
+                                android:textSize="16sp"
+                                android:textColor="#151F28"
+                                android:textColorHint="#9E9E9E"
+                                android:fontFamily="@font/poppins"
+                                android:background="@null" />
+                        </LinearLayout>
+
+                        <!-- Barangay Dropdown -->
+                        <LinearLayout
+                            android:id="@+id/InputBarangay"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/edittext"
+                            android:padding="16dp"
+                            android:layout_marginBottom="12dp">
+
+                            <AutoCompleteTextView
+                                android:id="@+id/edit_barangay"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:background="@null"
+                                android:clickable="true"
+                                android:focusable="false"
+                                android:fontFamily="@font/poppins"
+                                android:hint="Select Barangay"
+                                android:inputType="none"
+                                android:textColor="#000000"
+                                android:textColorHint="#888888"
+                                android:textSize="16sp" />
+
+                            <ImageView
+                                android:id="@+id/dropdownBarangayIcon"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:contentDescription="Dropdown"
+                                android:src="@drawable/icon_arrow_drop_down"
+                                app:tint="#136232" />
+                        </LinearLayout>
+
+                        <!-- Save Button -->
+                        <LinearLayout
+                            android:id="@+id/save_address_button"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:background="@drawable/button_rectangle"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:src="@drawable/ic_save"
+                                android:layout_marginEnd="8dp"
+                                app:tint="#151F28" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Save"
+                                android:textStyle="bold"
+                                android:textSize="16sp"
+                                android:textColor="#151F28"
+                                android:fontFamily="@font/poppins" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Change Mobile Number Container -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Change Mobile Number Header -->
+                    <LinearLayout
+                        android:id="@+id/btnChangeMobile"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:background="@drawable/edit_item_background"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:gravity="center_vertical"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Change Mobile Number"
+                            android:textColor="#1B5E3F"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_edit" />
+                    </LinearLayout>
+
+                    <!-- Change Mobile Number Content (Expandable) -->
+                    <LinearLayout
+                        android:id="@+id/change_mobile_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/lightgreenbg"
+                        android:layout_marginTop="-10dp"
+                        android:orientation="vertical"
+                        android:padding="16dp"
+                        android:visibility="gone">
+
+                        <!-- Mobile Number Input -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/edittext"
+                            android:padding="16dp"
+                            android:layout_marginBottom="12dp">
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="18dp"
+                                android:src="@drawable/phflag"
+                                android:layout_marginEnd="8dp" />
+
+                            <EditText
+                                android:id="@+id/edit_mobile"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:hint="XXX XXX XXXX"
+                                android:inputType="phone"
+                                android:textSize="16sp"
+                                android:textColor="#151F28"
+                                android:textColorHint="#9E9E9E"
+                                android:fontFamily="@font/poppins"
+                                android:background="@null" />
+                        </LinearLayout>
+
+                        <!-- Save Button -->
+                        <LinearLayout
+                            android:id="@+id/save_mobile_button"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:background="@drawable/button_rectangle"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:src="@drawable/ic_save"
+                                android:layout_marginEnd="8dp"
+                                app:tint="#151F28" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Save"
+                                android:textStyle="bold"
+                                android:textSize="16sp"
+                                android:textColor="#151F28"
+                                android:fontFamily="@font/poppins" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Farming Information Section -->
+            <LinearLayout
+                android:id="@+id/farmingInfoSection"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:layout_marginTop="24dp"
+                android:layout_marginEnd="24dp"
+                android:orientation="vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/personalInfoSection">
+
+                <!-- Farming Information Header -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="12dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_rice_plant"
+                        android:layout_marginEnd="8dp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Farming Information"
+                        android:textColor="#1B5E3F"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Edit Land Size Container -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginBottom="8dp">
+
+                    <!-- Edit Land Size Header -->
+                    <LinearLayout
+                        android:id="@+id/btnEditLandSize"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:background="@drawable/edit_item_background"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:gravity="center_vertical"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Edit Land Size"
+                            android:textColor="#1B5E3F"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_edit" />
+                    </LinearLayout>
+
+                    <!-- Edit Land Size Content (Expandable) -->
+                    <LinearLayout
+                        android:id="@+id/edit_landsize_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/lightgreenbg"
+                        android:layout_marginTop="-10dp"
+                        android:orientation="vertical"
+                        android:padding="16dp"
+                        android:visibility="gone">
+
+                        <!-- Land Size Input -->
+                        <!--                        <LinearLayout-->
+                        <!--                            android:layout_width="match_parent"-->
+                        <!--                            android:layout_height="wrap_content"-->
+                        <!--                            android:orientation="horizontal"-->
+                        <!--                            android:gravity="center_vertical"-->
+                        <!--                            android:background="@drawable/edittext"-->
+                        <!--                            android:padding="16dp"-->
+                        <!--                            android:layout_marginBottom="12dp">-->
+
+                        <!--                            <EditText-->
+                        <!--                                android:id="@+id/edit_land_size"-->
+                        <!--                                android:layout_width="0dp"-->
+                        <!--                                android:layout_height="wrap_content"-->
+                        <!--                                android:layout_weight="1"-->
+                        <!--                                android:hint="hectares"-->
+                        <!--                                android:inputType="numberDecimal"-->
+                        <!--                                android:textSize="16sp"-->
+                        <!--                                android:textColor="#151F28"-->
+                        <!--                                android:textColorHint="#9E9E9E"-->
+                        <!--                                android:fontFamily="@font/poppins"-->
+                        <!--                                android:background="@null" />-->
+                        <!--                        </LinearLayout>-->
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:background="@drawable/edittext"
+                            android:gravity="center_vertical"
+                            android:padding="16dp"
+                            android:layout_marginBottom="12dp">
+
+                            <EditText
+                                android:id="@+id/etLandSize"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:background="@android:color/transparent"
+                                android:gravity="center"
+                                android:inputType="numberDecimal"
+                                android:paddingStart="16dp"
+                                android:paddingEnd="4dp"
+                                android:textColor="#000000"
+                                android:textSize="16sp"
+                                android:fontFamily="@font/poppins" />
+
+                            <TextView
+                                android:id="@+id/labelHa"
+                                android:layout_width="wrap_content"
+                                android:layout_height="match_parent"
+                                android:gravity="center_vertical"
+                                android:text="hectares"
+                                android:paddingEnd="16dp"
+                                android:textSize="14sp"
+                                android:textColor="#888888"
+                                android:fontFamily="@font/poppins" />
+                        </LinearLayout>
+
+                        <!-- Save Button -->
+                        <LinearLayout
+                            android:id="@+id/save_landsize_button"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:background="@drawable/button_rectangle"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:src="@drawable/ic_save"
+                                android:layout_marginEnd="8dp"
+                                app:tint="#151F28" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Save"
+                                android:textStyle="bold"
+                                android:textSize="16sp"
+                                android:textColor="#151F28"
+                                android:fontFamily="@font/poppins" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Edit No. of Rice Fields Container -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Edit No. of Rice Fields Header -->
+                    <LinearLayout
+                        android:id="@+id/btnEditRiceFields"
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:background="@drawable/edit_item_background"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:gravity="center_vertical"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Edit No. of Rice Fields"
+                            android:textColor="#1B5E3F"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:src="@drawable/ic_edit" />
+                    </LinearLayout>
+
+                    <!-- Edit No. of Rice Fields Content (Expandable) -->
+                    <LinearLayout
+                        android:id="@+id/edit_ricefields_content"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/lightgreenbg"
+                        android:layout_marginTop="-10dp"
+                        android:orientation="vertical"
+                        android:padding="16dp"
+                        android:visibility="gone">
+
+                        <!-- Rice Fields Input -->
+                        <!--                        <LinearLayout-->
+                        <!--                            android:layout_width="match_parent"-->
+                        <!--                            android:layout_height="wrap_content"-->
+                        <!--                            android:orientation="horizontal"-->
+                        <!--                            android:gravity="center_vertical"-->
+                        <!--                            android:background="@drawable/edittext"-->
+                        <!--                            android:padding="16dp"-->
+                        <!--                            android:layout_marginBottom="12dp">-->
+
+                        <!--                            <EditText-->
+                        <!--                                android:id="@+id/edit_rice_fields"-->
+                        <!--                                android:layout_width="0dp"-->
+                        <!--                                android:layout_height="wrap_content"-->
+                        <!--                                android:layout_weight="1"-->
+                        <!--                                android:hint="paddy"-->
+                        <!--                                android:inputType="number"-->
+                        <!--                                android:textSize="16sp"-->
+                        <!--                                android:textColor="#151F28"-->
+                        <!--                                android:textColorHint="#9E9E9E"-->
+                        <!--                                android:fontFamily="@font/poppins"-->
+                        <!--                                android:background="@null" />-->
+                        <!--                        </LinearLayout>-->
+
+                        <LinearLayout
+                            android:id="@+id/InputNumFields"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:background="@drawable/edittext"
+                            android:padding="16dp"
+                            android:layout_marginBottom="12dp">
+
+                            <AutoCompleteTextView
+                                android:id="@+id/actvNumFields"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:background="@null"
+                                android:clickable="true"
+                                android:gravity="center"
+                                android:focusable="false"
+                                android:fontFamily="@font/poppins"
+                                android:hint="1"
+                                android:inputType="none"
+                                android:textColor="#000000"
+                                android:textColorHint="#000000"
+                                android:textSize="16sp" />
+
+                            <ImageView
+                                android:id="@+id/dropdownNumFieldsIcon"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:contentDescription="Dropdown"
+                                android:src="@drawable/icon_arrow_drop_down" />
+                        </LinearLayout>
+
+                        <!-- Save Button -->
+                        <LinearLayout
+                            android:id="@+id/save_ricefields_button"
+                            android:layout_width="match_parent"
+                            android:layout_height="56dp"
+                            android:orientation="horizontal"
+                            android:gravity="center"
+                            android:background="@drawable/button_rectangle"
+                            android:clickable="true"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:src="@drawable/ic_save"
+                                android:layout_marginEnd="8dp"
+                                app:tint="#151F28" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Save"
+                                android:textStyle="bold"
+                                android:textSize="16sp"
+                                android:textColor="#151F28"
+                                android:fontFamily="@font/poppins" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

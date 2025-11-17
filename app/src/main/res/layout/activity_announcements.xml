@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#E1EFD8"
+    tools:context=".Announcements">
+
+    <!-- Back Button -->
+    <LinearLayout
+        android:id="@+id/backButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="50dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:clickable="true"
+        android:focusable="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:layout_width="25dp"
+            android:layout_height="25dp"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="#136232" />
+    </LinearLayout>
+
+    <!-- Announcements Title (Centered) -->
+    <TextView
+        android:id="@+id/announcements_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="50dp"
+        android:text="Announcements"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#136232"
+        android:fontFamily="@font/poppins"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Scrollable Content -->
+    <ScrollView
+        android:id="@+id/announcements_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:paddingBottom="10dp"
+        android:clipToPadding="false"
+        app:layout_constraintTop_toBottomOf="@id/announcements_title"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="16dp">
+
+            <!-- First Announcement Card -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#FFFFFF"
+                android:layout_marginBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Image -->
+                    <ImageView
+                        android:id="@+id/Announcement_Image"
+                        android:layout_width="match_parent"
+                        android:layout_height="300dp"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/announcement3"
+                        android:contentDescription="FITS Tayabas Farmers Subsidy" />
+
+                    <!-- Text Content -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/Announcement_Title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="ANNOUNCEMENT TITLE: Lorem ipsum"
+                            android:textSize="16sp"
+                            android:textColor="#136232"
+                            android:textStyle="bold"
+                            android:fontFamily="@font/poppins"
+                            android:lineSpacingExtra="2dp" />
+
+                        <TextView
+                            android:id="@+id/Announcement_Description"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Brief Description Lorem ipsum dolor sit amet, consectetur adipiscing elit"
+                            android:textSize="12sp"
+                            android:textColor="#666666"
+                            android:fontFamily="@font/poppins"
+                            android:layout_marginTop="1dp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_gravity="end"
+                            android:layout_marginTop="1dp">
+
+                            <ImageView
+                                android:layout_width="11sp"
+                                android:layout_height="11sp"
+                                android:src="@drawable/ic_clock"
+                                android:layout_marginEnd="3dp"
+                                app:tint="#999999" />
+
+                            <TextView
+                                android:id="@+id/Announcement_Date"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="July 8, 2025"
+                                android:textSize="11sp"
+                                android:textColor="#999999"
+                                android:fontFamily="@font/poppins" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Second Announcement Card -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#FFFFFF"
+                android:layout_marginBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Image -->
+                    <ImageView
+                        android:id="@+id/Announcement_Image2"
+                        android:layout_width="match_parent"
+                        android:layout_height="300dp"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/announcement2"
+                        android:contentDescription="FITS Tayabas Farmers Subsidy" />
+
+                    <!-- Text Content -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/Announcement_Title2"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="ANNOUNCEMENT TITLE: Lorem ipsum"
+                            android:textSize="16sp"
+                            android:textColor="#136232"
+                            android:textStyle="bold"
+                            android:fontFamily="@font/poppins"
+                            android:lineSpacingExtra="2dp" />
+
+                        <TextView
+                            android:id="@+id/Announcement_Description2"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Brief Description Lorem ipsum dolor sit amet, consectetur adipiscing elit"
+                            android:textSize="12sp"
+                            android:textColor="#666666"
+                            android:fontFamily="@font/poppins"
+                            android:layout_marginTop="1dp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_gravity="end"
+                            android:layout_marginTop="1dp">
+
+                            <ImageView
+                                android:layout_width="11sp"
+                                android:layout_height="11sp"
+                                android:src="@drawable/ic_clock"
+                                android:layout_marginEnd="3dp"
+                                app:tint="#999999" />
+
+                            <TextView
+                                android:id="@+id/Announcement_Date2"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="July 8, 2025"
+                                android:textSize="11sp"
+                                android:textColor="#999999"
+                                android:fontFamily="@font/poppins" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+
+
+            <!-- Third Announcement Card -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:cardBackgroundColor="#FFFFFF"
+                android:layout_marginBottom="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Image -->
+                    <ImageView
+                        android:id="@+id/Announcement_Image3"
+                        android:layout_width="match_parent"
+                        android:layout_height="300dp"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/announcement1"
+                        android:contentDescription="FITS Tayabas Farmers Subsidy" />
+
+                    <!-- Text Content -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/Announcement_Title3"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="ANNOUNCEMENT TITLE: Lorem ipsum"
+                            android:textSize="16sp"
+                            android:textColor="#136232"
+                            android:textStyle="bold"
+                            android:fontFamily="@font/poppins"
+                            android:lineSpacingExtra="2dp" />
+
+                        <TextView
+                            android:id="@+id/Announcement_Description3"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Brief Description Lorem ipsum dolor sit amet, consectetur adipiscing elit"
+                            android:textSize="12sp"
+                            android:textColor="#666666"
+                            android:fontFamily="@font/poppins"
+                            android:layout_marginTop="1dp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:layout_gravity="end"
+                            android:layout_marginTop="1dp">
+
+                            <ImageView
+                                android:layout_width="11sp"
+                                android:layout_height="11sp"
+                                android:src="@drawable/ic_clock"
+                                android:layout_marginEnd="3dp"
+                                app:tint="#999999" />
+
+                            <TextView
+                                android:id="@+id/Announcement_Date3"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="July 8, 2025"
+                                android:textSize="11sp"
+                                android:textColor="#999999"
+                                android:fontFamily="@font/poppins" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+
+            <!-- Add more announcement cards here as needed -->
+
+        </LinearLayout>
+    </ScrollView>
+
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

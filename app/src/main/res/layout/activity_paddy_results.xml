@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Add New Paddy Button positioned at top-right -->
+    <LinearLayout
+        android:id="@+id/btn_add_paddy"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignTop="@id/main_content_paddy"
+        android:layout_marginTop="72dp"
+        android:layout_marginEnd="24dp"
+        android:background="@drawable/add_paddy"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:elevation="4dp">
+
+        <ImageView
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:src="@drawable/icon_add"
+            android:layout_marginEnd="4dp"
+            android:scaleType="fitCenter"
+            android:layout_gravity="center_vertical" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Add paddy"
+            android:textSize="12sp"
+            android:textColor="#136232"
+            android:fontFamily="@font/poppins"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:layout_gravity="center_vertical" />
+    </LinearLayout>
+
+    <!-- Main dialog content -->
+    <LinearLayout
+        android:id="@+id/main_content_paddy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:paddingTop="48dp"
+        android:background="@drawable/dialog_background"
+        android:gravity="center_horizontal"
+        android:layout_marginTop="60dp"
+        android:layout_marginBottom="24dp">
+
+        <TextView
+            android:id="@+id/tv_paddy_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Select which paddy is affected"
+            android:fontFamily="@font/poppins"
+            android:textSize="16sp"
+            android:textColor="#FF9800"
+            android:textStyle="bold"
+            android:layout_marginTop="100dp"
+            android:layout_marginBottom="15dp"
+            android:gravity="center"
+            android:textAlignment="center"
+            android:singleLine="true"
+            android:ellipsize="none" />
+
+        <!-- Dynamic Paddy Container - This will hold all paddy items in a grid -->
+        <ScrollView
+            android:id="@+id/paddy_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxHeight="400dp"
+            android:fillViewport="false"
+            android:overScrollMode="ifContentScrolls"
+            android:layout_marginBottom="12dp"
+            android:scrollbars="none">
+
+            <GridLayout
+                android:id="@+id/paddy_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="3"
+                android:orientation="horizontal"
+                android:alignmentMode="alignBounds"
+                android:useDefaultMargins="false"
+                android:padding="8dp">
+
+                <!-- Initial Paddy 1 -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:layout_margin="4dp">
+
+                    <ImageView
+                        android:id="@+id/iv_paddy_1"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:src="@drawable/paddy123"
+                        android:background="@drawable/paddy_selector_background"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Paddy 1" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Paddy 1"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="14sp"
+                        android:textColor="#136232"
+                        android:textStyle="bold"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center" />
+
+                </LinearLayout>
+
+                <!-- Initial Paddy 2 -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:layout_margin="4dp">
+
+                    <ImageView
+                        android:id="@+id/iv_paddy_2"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:src="@drawable/paddy123"
+                        android:background="@drawable/paddy_selector_background"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Paddy 2" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Paddy 2"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="14sp"
+                        android:textColor="#136232"
+                        android:textStyle="bold"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center" />
+
+                </LinearLayout>
+
+                <!-- Initial Paddy 3 -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:layout_margin="4dp">
+
+                    <ImageView
+                        android:id="@+id/iv_paddy_3"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:src="@drawable/paddy123"
+                        android:background="@drawable/paddy_selector_background"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="Paddy 3" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Paddy 3"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="14sp"
+                        android:textColor="#136232"
+                        android:textStyle="bold"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center" />
+
+                </LinearLayout>
+
+            </GridLayout>
+        </ScrollView>
+
+    </LinearLayout>
+
+    <!-- Check icon container positioned at the top center -->
+    <FrameLayout
+        android:layout_width="128dp"
+        android:layout_height="128dp"
+        android:layout_centerHorizontal="true"
+        android:layout_alignTop="@id/main_content_paddy"
+        android:layout_marginTop="-59dp"
+        android:elevation="8dp">
+
+        <ImageView
+            android:id="@+id/ic_alert_check_paddy"
+            android:layout_width="128dp"
+            android:layout_height="128dp"
+            android:layout_gravity="center"
+            android:src="@drawable/alert_check"
+            android:scaleType="fitCenter"
+            android:contentDescription="Success check mark" />
+
+    </FrameLayout>
+
+</RelativeLayout>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!-- Main dialog content -->
+    <LinearLayout
+        android:id="@+id/maincontent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:paddingTop="48dp"
+        android:background="@drawable/bg_approved"
+        android:gravity="center_horizontal"
+        android:layout_marginTop="60dp">
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/admin_approve"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Your account is under review by the admin. You will be notified through text once approved."
+            android:fontFamily="@font/poppins"
+            android:textSize="18sp"
+            android:textColor="#E1EFD8"
+            android:textStyle="bold"
+            android:justificationMode="inter_word"
+            android:layout_marginTop="80dp"
+            android:layout_marginBottom="25dp" />
+
+        <!-- Subtitle in Filipino -->
+
+
+        <!-- Continue Button -->
+<!--        <TextView-->
+<!--            android:id="@+id/subtitle_filipino"-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_marginBottom="40dp"-->
+<!--            android:fontFamily="@font/poppins"-->
+<!--            android:justificationMode="inter_word"-->
+<!--            android:text="(Ang iyong account ay kasalukuyang sinusuri ng admin. Ikaw ay maaabisuhan sa pamamagitan ng text kapag naaprubahan na.)"-->
+<!--            android:textColor="#E1EFD8"-->
+<!--            android:textSize="12sp"-->
+<!--            android:textStyle="italic" />-->
+
+        <Button
+            android:id="@+id/btn_continue"
+            android:layout_width="200dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:fontFamily="@font/poppins"
+            android:text="Okay"
+            android:textSize="18sp"
+            android:textColor="#111827"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:background="@drawable/button" />
+
+    </LinearLayout>
+
+    <!-- Check icon container positioned at the top center -->
+    <FrameLayout
+        android:layout_width="128dp"
+        android:layout_height="128dp"
+        android:layout_centerHorizontal="true"
+        android:layout_alignTop="@id/maincontent"
+        android:layout_marginTop="-61dp"
+        android:elevation="8dp">
+
+        <ImageView
+            android:id="@+id/ic_alert_check"
+            android:layout_width="128dp"
+            android:layout_height="128dp"
+            android:layout_gravity="center"
+            android:src="@drawable/alert_check"
+            android:scaleType="fitCenter"
+            android:contentDescription="Success check mark" />
+
+    </FrameLayout>
+
+</RelativeLayout>

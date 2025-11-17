@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bgpatternwhite"
+    tools:context=".Btn_Rescan">
+
+    <!-- Back Button -->
+    <LinearLayout
+        android:id="@+id/backButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="50dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:clickable="true"
+        android:focusable="true"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_arrow_back"
+            app:tint="#FFA500" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="back"
+            android:textColor="#FFA500"
+            android:textSize="16sp"
+            android:fontFamily="@font/poppins" />
+    </LinearLayout>
+
+
+    <!-- Camera Viewfinder Area -->
+    <FrameLayout
+        android:id="@+id/camera_preview_container"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="32dp"
+        android:layout_marginEnd="32dp"
+        android:layout_marginBottom="32dp"
+        android:background="#CCCCCC"
+        app:layout_constraintBottom_toTopOf="@+id/camera_controls"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/backButton">
+
+        <!-- Camera Preview using PreviewView -->
+        <androidx.camera.view.PreviewView
+            android:id="@+id/camera_preview"
+            android:layout_width="match_parent"
+            android:layout_height="588dp"
+            android:background="#CCCCCC" />
+
+        <!-- Top-left corner bracket (inside camera preview) -->
+        <ImageView
+            android:id="@+id/bracket_top_left"
+            android:layout_width="70dp"
+            android:layout_height="70dp"
+            android:layout_gravity="start|top"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="8dp"
+            android:src="@drawable/corner_bracket_top_left" />
+
+        <!-- Top-right corner bracket (inside camera preview) -->
+        <ImageView
+            android:id="@+id/bracket_top_right"
+            android:layout_width="70dp"
+            android:layout_height="70dp"
+            android:layout_gravity="end|top"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/corner_bracket_top_right" />
+
+        <!-- Bottom-left corner bracket (inside camera preview) -->
+        <ImageView
+            android:id="@+id/bracket_bottom_left"
+            android:layout_width="70dp"
+            android:layout_height="70dp"
+            android:layout_gravity="start|bottom"
+            android:layout_marginStart="8dp"
+            android:layout_marginBottom="8dp"
+            android:src="@drawable/corner_bracket_bottom_left" />
+
+        <!-- Bottom-right corner bracket (inside camera preview) -->
+        <ImageView
+            android:id="@+id/bracket_bottom_right"
+            android:layout_width="70dp"
+            android:layout_height="70dp"
+            android:layout_gravity="end|bottom"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="8dp"
+            android:src="@drawable/corner_bracket_bottom_right" />
+
+        <!-- Help/Info button (question mark) -->
+        <ImageButton
+            android:id="@+id/btn_help"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="end|top"
+            android:layout_marginTop="30dp"
+            android:layout_marginEnd="30dp"
+            android:background="@drawable/help_button_background"
+            android:contentDescription="Help"
+            android:src="@drawable/icon_question" />
+    </FrameLayout>
+
+    <!-- Bottom Camera Controls -->
+    <LinearLayout
+        android:id="@+id/camera_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="48dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="48dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- Flash Button -->
+        <ImageButton
+            android:id="@+id/btn_flash"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:background="@drawable/control_button_background"
+            android:contentDescription="Flash"
+            android:src="@drawable/icon_flash"
+            android:layout_weight="0" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Capture Button -->
+        <ImageButton
+            android:id="@+id/btn_capture"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:background="@drawable/capture_button_background"
+            android:contentDescription="Capture"
+            android:src="@drawable/icon_camera"
+            android:layout_weight="0" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- Gallery Button -->
+        <ImageButton
+            android:id="@+id/btn_gallery"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:background="@drawable/control_button_background"
+            android:contentDescription="Gallery"
+            android:src="@drawable/icon_gallery"
+            android:layout_weight="0" />
+
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

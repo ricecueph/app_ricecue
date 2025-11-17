@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Background track -->
+    <item android:id="@android:id/background">
+        <shape>
+            <corners android:radius="10dp" />
+            <solid android:color="#E6E9EE" />
+        </shape>
+    </item>
+
+    <!-- Optional buffered/secondary progress -->
+    <item android:id="@android:id/secondaryProgress">
+        <scale android:useLevel="true" android:scaleWidth="100%">
+            <shape>
+                <corners android:radius="10dp" />
+                <solid android:color="#E6E9EE" />
+            </shape>
+        </scale>
+    </item>
+
+    <!-- Filled progress portion -->
+    <item android:id="@android:id/progress">
+        <scale android:useLevel="true" android:scaleWidth="100%">
+            <shape>
+                <corners android:radius="10dp" />
+                <solid android:color="#4CAF50" />
+            </shape>
+        </scale>
+    </item>
+</layer-list>

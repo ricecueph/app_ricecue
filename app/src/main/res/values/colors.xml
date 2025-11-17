@@ -1,0 +1,6 @@
+<!-- res/values/colors.xml -->
+<resources>
+    <color name="colorPrimary">#FDA800</color>
+    <color name="colorPrimaryDark">#C87F00</color> <!-- Optional -->
+    <color name="colorOnPrimary">#111827</color>  <!-- Text color on button -->
+</resources>

@@ -69,7 +69,15 @@ public class ReportDataManager {
     public void getMonthlyDiseaseDistributionForUser(String userId, MonthlyDistributionCallback callback) {
         executorService.execute(() -> {
             try {
-                Log.d(TAG, "📊 Calculating monthly disease distribution...");
+                Log.d(TAG, "📊 Calculating monthly disease distribution for user: " + userId);
+
+                // ✅ AUTO-FIX: Fix scans with invalid farmerId before querying
+                List<ScanRecord> invalidFarmerIdScans = database.scanRecordDao().getScansWithInvalidFarmerId();
+                if (invalidFarmerIdScans.size() > 0 && userId != null && !userId.isEmpty()) {
+                    Log.w(TAG, "🔧 Found " + invalidFarmerIdScans.size() + " scans with invalid farmerId in monthly dist, fixing...");
+                    database.scanRecordDao().updateFarmerIdForAnonymousScans(userId);
+                    Log.d(TAG, "✅ Fixed " + invalidFarmerIdScans.size() + " scans for monthly distribution");
+                }
 
                 // Define disease names matching your TFLite labels
                 String[] diseases = {
@@ -86,12 +94,16 @@ public class ReportDataManager {
 
                 // Calculate timestamps for current year (January to December)
                 Calendar calendar = Calendar.getInstance();
+                int currentYear = calendar.get(Calendar.YEAR);
+                calendar.set(Calendar.YEAR, currentYear);
                 calendar.set(Calendar.MONTH, 0); // Set to January
                 calendar.set(Calendar.DAY_OF_MONTH, 1);
                 calendar.set(Calendar.HOUR_OF_DAY, 0);
                 calendar.set(Calendar.MINUTE, 0);
                 calendar.set(Calendar.SECOND, 0);
                 calendar.set(Calendar.MILLISECOND, 0);
+
+                Log.d(TAG, "📅 Calculating for year: " + currentYear);
 
                 // Start from January and go to December
                 for (int monthOffset = 0; monthOffset < 12; monthOffset++) {
@@ -107,21 +119,36 @@ public class ReportDataManager {
                     targetMonth.add(Calendar.MONTH, 1);
                     long endTimestamp = targetMonth.getTimeInMillis();
 
-                    // Get scans for this month - FILTER BY CURRENT USER
-                    List<ScanRecord> monthScans = database.scanRecordDao()
-                            .getScansForMonth(startTimestamp, endTimestamp);
+                    // Get scans for this month - FILTER BY CURRENT USER (optimized query)
+                    List<ScanRecord> monthScans;
+                    if (userId != null && !userId.isEmpty()) {
+                        // ✅ Use optimized query that filters by userId at database level
+                        monthScans = database.scanRecordDao()
+                                .getScansForMonthByUser(userId, startTimestamp, endTimestamp);
 
-                    // Filter by current user only
+                        // ✅ DEBUG: Log query details for November (month 10)
+                        if (monthIndex == 10) { // November
+                            Log.d(TAG, "🔍 DEBUG November query: start=" + new java.util.Date(startTimestamp) +
+                                    ", end=" + new java.util.Date(endTimestamp) +
+                                    ", found " + monthScans.size() + " scans");
+                            for (ScanRecord scan : monthScans) {
+                                Log.d(TAG, "  - Scan date: " + new java.util.Date(scan.datescanned) +
+                                        ", disease: " + scan.diseaseName);
+                            }
+                        }
+                    } else {
+                        // Fallback: empty list if no userId
+                        monthScans = new ArrayList<>();
+                    }
+
+                    // Count diseases for current user only
                     int userScanCount = 0;
                     Map<String, Integer> diseaseCounts = new HashMap<>();
                     for (ScanRecord scan : monthScans) {
-                        // ✅ Filter: Only count scans from current user
-                        if (userId != null && userId.equals(scan.farmerId)) {
-                            String disease = scan.diseaseName;
-                            if (disease != null && !disease.trim().isEmpty()) {
-                                diseaseCounts.put(disease, diseaseCounts.getOrDefault(disease, 0) + 1);
-                                userScanCount++;
-                            }
+                        String disease = scan.diseaseName;
+                        if (disease != null && !disease.trim().isEmpty()) {
+                            diseaseCounts.put(disease, diseaseCounts.getOrDefault(disease, 0) + 1);
+                            userScanCount++;
                         }
                     }
 
@@ -152,14 +179,57 @@ public class ReportDataManager {
 
     /**
      * Get case status breakdown for pie chart - CURRENT USER ONLY
-     * Returns counts for Pending, Treated, Archived (EXCLUDES healthy cases)
+     * Returns counts for Pending, Treated, Archived
+     * EXCLUDES cases with status "healthy" - only counts cases with status: pending, treated, or archived
      */
     public void getStatusBreakdownForUser(String userId, StatusBreakdownCallback callback) {
         executorService.execute(() -> {
             try {
-                Log.d(TAG, "📊 Calculating status breakdown...");
+                Log.d(TAG, "📊 Calculating status breakdown for user: " + userId);
 
-                List<ScanRecord> allScans = database.scanRecordDao().getAllScansGroupedByStatus();
+                // ✅ DEBUG: Check ALL scans in database (regardless of farmerId) to see what exists
+                List<ScanRecord> allScansInDb = database.scanRecordDao().getAll();
+                Log.d(TAG, "🔍 DEBUG: Total scans in database: " + allScansInDb.size());
+                if (allScansInDb.size() > 0) {
+                    Log.d(TAG, "🔍 DEBUG: Sample of scans in database:");
+                    int count = 0;
+                    for (ScanRecord scan : allScansInDb) {
+                        if (count++ < 10) { // Show first 10 scans
+                            Log.d(TAG, "  - Scan ID: " + scan.id +
+                                    ", farmerId: '" + scan.farmerId + "'" +
+                                    ", disease: " + scan.diseaseName +
+                                    ", status: '" + scan.status + "'" +
+                                    ", date: " + new java.util.Date(scan.datescanned));
+                        }
+                    }
+
+                    // ✅ AUTO-FIX: Check for scans with null or anonymous farmerId and fix them
+                    List<ScanRecord> invalidFarmerIdScans = database.scanRecordDao().getScansWithInvalidFarmerId();
+                    if (invalidFarmerIdScans.size() > 0 && userId != null && !userId.isEmpty()) {
+                        Log.w(TAG, "🔧 Found " + invalidFarmerIdScans.size() + " scans with invalid farmerId, fixing...");
+                        database.scanRecordDao().updateFarmerIdForAnonymousScans(userId);
+                        Log.d(TAG, "✅ Fixed " + invalidFarmerIdScans.size() + " scans with invalid farmerId");
+                    }
+                }
+
+                // ✅ First, check all scans for this user (including null status) for debugging
+                List<ScanRecord> allUserScans = database.scanRecordDao().getByFarmerId(userId);
+                Log.d(TAG, "🔍 DEBUG: Found " + allUserScans.size() + " total scans for user " + userId);
+                for (ScanRecord scan : allUserScans) {
+                    Log.d(TAG, "  - Scan ID: " + scan.id + ", disease: " + scan.diseaseName +
+                            ", status: '" + scan.status + "', date: " + new java.util.Date(scan.datescanned));
+                }
+
+                // ✅ Use optimized query that filters by userId at database level
+                // Note: This query requires status IS NOT NULL, so scans without status won't be included
+                List<ScanRecord> userScans;
+                if (userId != null && !userId.isEmpty()) {
+                    userScans = database.scanRecordDao().getAllScansGroupedByStatusForUser(userId);
+                    Log.d(TAG, "🔍 DEBUG: Query with status filter returned " + userScans.size() + " scans");
+                } else {
+                    // Fallback: empty list if no userId
+                    userScans = new ArrayList<>();
+                }
 
                 Map<String, Integer> statusMap = new HashMap<>();
                 statusMap.put("Pending", 0);
@@ -168,44 +238,58 @@ public class ReportDataManager {
 
                 int total = 0;
 
-                for (ScanRecord scan : allScans) {
-                    // ✅ Filter: Only count scans from current user
-                    if (userId != null && !userId.equals(scan.farmerId)) {
-                        continue;
-                    }
+                Log.d(TAG, "Processing " + userScans.size() + " scans for user: " + userId);
 
+                for (ScanRecord scan : userScans) {
                     // Skip empty disease names
                     if (scan.diseaseName == null || scan.diseaseName.trim().isEmpty()) {
-                        continue;
-                    }
-
-                    // ✅ EXCLUDE HEALTHY CASES - Only count actual diseases
-                    if ("healthy".equalsIgnoreCase(scan.diseaseName.trim())) {
+                        Log.d(TAG, "Skipping scan - empty disease name");
                         continue;
                     }
 
                     String status = scan.status;
-                    if (status == null) status = "pending";
+                    if (status == null || status.trim().isEmpty()) {
+                        status = "pending"; // Default to pending if null or empty
+                        Log.d(TAG, "Scan has null/empty status, defaulting to 'pending': disease=" + scan.diseaseName);
+                    } else {
+                        status = status.trim();
+                    }
 
+                    // ✅ EXCLUDE CASES WITH STATUS "healthy" - Only count pending, treated, and archived
+                    // The Case Status Breakdown should only show cases with these three statuses
+                    if ("healthy".equalsIgnoreCase(status)) {
+                        Log.d(TAG, "Skipping case with 'healthy' status: disease=" + scan.diseaseName + ", status=" + status);
+                        continue;
+                    }
+
+                    // Only count cases with status: pending, treated, or archived
                     // Normalize status names
-                    if ("archive".equalsIgnoreCase(status)) {
+                    if ("archive".equalsIgnoreCase(status) || "archived".equalsIgnoreCase(status)) {
                         statusMap.put("Archived", statusMap.get("Archived") + 1);
+                        Log.d(TAG, "✅ Counting Archived case: disease=" + scan.diseaseName.trim() + ", status=" + status);
                     } else if ("treated".equalsIgnoreCase(status)) {
                         statusMap.put("Treated", statusMap.get("Treated") + 1);
-                    } else {
+                        Log.d(TAG, "✅ Counting Treated case: disease=" + scan.diseaseName.trim() + ", status=" + status);
+                    } else if ("pending".equalsIgnoreCase(status)) {
                         statusMap.put("Pending", statusMap.get("Pending") + 1);
+                        Log.d(TAG, "✅ Counting Pending case: disease=" + scan.diseaseName.trim() + ", status=" + status);
+                    } else {
+                        // Unknown status - skip it
+                        Log.w(TAG, "⚠️ Skipping case with unknown status: disease=" + scan.diseaseName + ", status='" + status + "'");
+                        continue;
                     }
+
                     total++;
                 }
 
                 Log.d(TAG, "✅ Status breakdown (excluding healthy cases): Pending=" + statusMap.get("Pending") +
                         ", Treated=" + statusMap.get("Treated") +
-                        ", Archived=" + statusMap.get("Archived"));
+                        ", Archived=" + statusMap.get("Archived") +
+                        ", Total=" + total);
 
-                final int finalTotal = total > 0 ? total : 1; // Avoid 0 total
-
+                // ✅ Return actual total (can be 0 if user has no disease cases)
                 if (callback != null) {
-                    callback.onSuccess(statusMap, finalTotal);
+                    callback.onSuccess(statusMap, total);
                 }
 
             } catch (Exception e) {
@@ -422,4 +506,3 @@ public class ReportDataManager {
         }
     }
 }
-

@@ -87,7 +87,8 @@ public class Dashb_Reports extends AppCompatActivity {
     }
 
     /**
-     * Sync Firestore data to Room DB (if needed), then load reports
+     * Load reports immediately with local data, then sync in background
+     * ✅ FIXED: Reports now work offline - no WiFi required
      */
     private void syncAndLoadReports() {
         String userId = getCurrentUserId();
@@ -98,26 +99,34 @@ public class Dashb_Reports extends AppCompatActivity {
             return;
         }
 
-        Log.d(TAG, "Syncing ALL users' scans for community-wide reports");
+        // ✅ Load reports IMMEDIATELY with local data (works offline)
+        Log.d(TAG, "📊 Loading reports with local data first (works offline)");
+        loadRealReportData();
 
-        // ✅ Sync ALL users' scans (not just current user) for community-wide statistics
+        // ✅ Sync in BACKGROUND (non-blocking) for community-wide statistics
+        // This updates Disease Trend, Common Diseases, and Risk Areas when WiFi is available
+        Log.d(TAG, "🔄 Starting background sync for community-wide reports...");
         syncManager.syncAllUsersScansFromFirestore(new FirestoreToRoomSyncManager.SyncCallback() {
             @Override
             public void onSuccess(int syncedCount) {
                 if (syncedCount > 0) {
-                    Log.d(TAG, "✅ Synced " + syncedCount + " scans from ALL users");
+                    Log.d(TAG, "✅ Background sync completed: " + syncedCount + " scans synced");
+                    // Reload reports with updated data (only community-wide sections will change)
+                    runOnUiThread(() -> {
+                        // Only reload community-wide sections, user-specific sections already loaded
+                        loadDiseaseStats();
+                        loadRiskAreas();
+                        loadDiseaseTrend();
+                    });
                 } else {
-                    Log.d(TAG, "📊 Using existing data from Room DB");
+                    Log.d(TAG, "📊 No new data to sync, using existing local data");
                 }
-                // Load reports with community-wide data
-                runOnUiThread(() -> loadRealReportData());
             }
 
             @Override
             public void onError(String error) {
-                Log.e(TAG, "Sync error: " + error);
-                // Still show reports with whatever local data exists
-                runOnUiThread(() -> loadRealReportData());
+                Log.w(TAG, "⚠️ Background sync failed (reports still work with local data): " + error);
+                // Reports already loaded with local data, so this is fine
             }
         });
     }
@@ -146,11 +155,14 @@ public class Dashb_Reports extends AppCompatActivity {
         String userId = getCurrentUserId();
 
         // Load all charts in parallel
-        loadMonthlyDistribution(userId);  // Current user only
-        loadStatusBreakdown(userId);      // Current user only
-        loadDiseaseStats();               // ALL users
-        loadRiskAreas();                  // ALL users
-        loadDiseaseTrend();               // ALL users
+        // ✅ USER-SPECIFIC SECTIONS (Current user's scans only)
+        loadMonthlyDistribution(userId);  // Monthly Disease Distribution - Current user only
+        loadStatusBreakdown(userId);      // Case Status Breakdown - Current user only
+
+        // ✅ COMMUNITY-WIDE SECTIONS (All users' scans)
+        loadDiseaseStats();               // Common Rice Leaf Disease - ALL users
+        loadRiskAreas();                  // High Risk Areas - ALL users
+        loadDiseaseTrend();               // Disease Trend Over Time - ALL users
     }
 
     private void initViews() {
@@ -420,17 +432,57 @@ public class Dashb_Reports extends AppCompatActivity {
      * Setup pie chart with real data from Room DB
      */
     private void setupPieChartWithData(Map<String, Integer> statusCounts, int totalCases) {
+        // ✅ Handle empty state: if no cases, show 0 and don't create pie entries
+        if (totalCases == 0) {
+            pieChart.clear();
+            pieChart.setCenterText("0\nTotal Cases");
+            pieChart.setCenterTextSize(18f);
+            pieChart.setCenterTextColor(Color.parseColor("#333333"));
+            pieChart.setDrawEntryLabels(false);
+            pieChart.setUsePercentValues(false);
+            pieChart.invalidate();
+            Log.d(TAG, "No disease cases found for user - showing empty state");
+            return;
+        }
+
+        // Get counts (handle null values)
+        int pendingCount = statusCounts.getOrDefault("Pending", 0);
+        int treatedCount = statusCounts.getOrDefault("Treated", 0);
+        int archivedCount = statusCounts.getOrDefault("Archived", 0);
+
+        Log.d(TAG, "Pie chart data: Pending=" + pendingCount + ", Treated=" + treatedCount + ", Archived=" + archivedCount + ", Total=" + totalCases);
+
+        // ✅ Always add all three entries so legend shows all statuses
+        // Use small value (0.01) for 0 counts so they appear in legend but don't show as slices
         ArrayList<PieEntry> entries = new ArrayList<>();
-        entries.add(new PieEntry(statusCounts.get("Pending"), "Pending"));
-        entries.add(new PieEntry(statusCounts.get("Treated"), "Treated"));
-        entries.add(new PieEntry(statusCounts.get("Archived"), "Archived"));
+        entries.add(new PieEntry(pendingCount > 0 ? pendingCount : 0.01f, "Pending"));
+        entries.add(new PieEntry(treatedCount > 0 ? treatedCount : 0.01f, "Treated"));
+        entries.add(new PieEntry(archivedCount > 0 ? archivedCount : 0.01f, "Archived"));
+
+        // If all entries are 0, show empty state
+        if (totalCases == 0) {
+            Log.w(TAG, "All status counts are 0, showing empty state");
+            pieChart.clear();
+            pieChart.setCenterText("0\nTotal Cases");
+            pieChart.setCenterTextSize(18f);
+            pieChart.setCenterTextColor(Color.parseColor("#333333"));
+            pieChart.setDrawEntryLabels(false);
+            pieChart.setUsePercentValues(false);
+            pieChart.invalidate();
+            return;
+        }
 
         PieDataSet dataSet = new PieDataSet(entries, "");
+
+        // ✅ Always assign colors for all three statuses in order: Pending, Treated, Archived
         dataSet.setColors(
                 Color.parseColor("#F7A36B"),   // Pending - Orange
                 Color.parseColor("#A8D386"),   // Treated - Green
                 Color.parseColor("#F2765D")    // Archived - Red
         );
+
+        // ✅ Hide slices with very small values (0.01) so they don't show but appear in legend
+        dataSet.setDrawValues(false); // Don't show values on slices
         dataSet.setValueTextSize(12f);
         dataSet.setValueTextColor(Color.WHITE);
         dataSet.setSliceSpace(2f);
@@ -452,11 +504,16 @@ public class Dashb_Reports extends AppCompatActivity {
         pieChart.setHighlightPerTapEnabled(true);
         pieChart.setRotationAngle(0f);
 
+        // ✅ Hide very small slices (0.01 values) so they don't show as visible slices
+        // But they will still appear in the legend
+        pieChart.setMinAngleForSlices(1f); // Minimum 1 degree angle to show a slice
+
         // Add extra offset to the chart itself to balance the legend
         pieChart.setExtraOffsets(0f, 0f, 0f, 0f);
 
-        // Legend configuration - positioned on the right side
+        // Legend configuration - positioned at the bottom, showing all three statuses
         Legend legend = pieChart.getLegend();
+        legend.setEnabled(true); // ✅ Ensure legend is enabled
         legend.setVerticalAlignment(Legend.LegendVerticalAlignment.BOTTOM);
         legend.setHorizontalAlignment(Legend.LegendHorizontalAlignment.CENTER);
         legend.setOrientation(Legend.LegendOrientation.HORIZONTAL);
@@ -466,7 +523,12 @@ public class Dashb_Reports extends AppCompatActivity {
         legend.setTextSize(12f);
         legend.setXEntrySpace(12f);
         legend.setYEntrySpace(5f);
-        legend.setXOffset(-10f);
+        legend.setXOffset(0f); // ✅ Reset offset
+        legend.setYOffset(10f); // ✅ Add some space below chart
+
+        // ✅ Force legend to show even if some entries have 0 values
+        // The legend will automatically show only entries that exist in the data
+        // But we ensure it's visible and properly configured
 
         pieChart.animateY(1000);
         pieChart.invalidate();
@@ -763,7 +825,7 @@ public class Dashb_Reports extends AppCompatActivity {
         ArrayList<Entry> riceBlastEntries = new ArrayList<>();
 
         // Sample trend data for 12 months - aligned with current month (October = index 9)
-        // Data represents: Jan(0), Feb(1), Mar(2), Apr(3), May(4), Jun(5), Jul(6), Aug(7), Sep(8), Oct(9), Nov(10), Dec(11)
+        // Data represents: Jan(0), Feb(1), Mar(2), Apr(3), May(4), Jun(5), Jul(6), Aug(7), Sep(😎, Oct(9), Nov(10), Dec(11)
         for (int i = 0; i < 12; i++) {
             brownSpotEntries.add(new Entry(i, 25 + (float)(Math.random() * 10)));
             bacterialEntries.add(new Entry(i, 20 + (float)(Math.random() * 8)));

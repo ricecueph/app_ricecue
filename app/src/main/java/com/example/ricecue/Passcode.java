@@ -9,6 +9,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -41,6 +42,8 @@ public class Passcode extends AppCompatActivity {
     EditText code1, code2, code3, code4;
     Button loginButton;
     TextView forgotPinText, registerHere; // Added TextViews for clickable links
+    private ImageView passcodeEyeIcon;
+    private boolean isPasswordVisible = false;
 
     private SharedPreferences sharedPreferences;
     private FirebaseAuth mAuth;
@@ -96,8 +99,12 @@ public class Passcode extends AppCompatActivity {
         code4 = findViewById(R.id.code4);
         loginButton = findViewById(R.id.loginButton);
 
-        // Initialize clickable TextViews (make sure these IDs exist in your XML)
-        forgotPinText = findViewById(R.id.forgotPinText); // or whatever your XML ID is
+        // Initialize clickable TextViews and icons
+        forgotPinText = findViewById(R.id.forgotPinText);
+        passcodeEyeIcon = findViewById(R.id.passcode_eyecon);
+        
+        // Set up eye icon click listener
+        passcodeEyeIcon.setOnClickListener(v -> togglePasswordVisibility());
         registerHere = findViewById(R.id.RegisterHere); // or whatever your XML ID is
 
         // Auto-fill passcode if Remember Me was enabled
@@ -280,6 +287,38 @@ public class Passcode extends AppCompatActivity {
     private void resetForgotPinButton() {
         forgotPinText.setEnabled(true);
         forgotPinText.setText("Forgot PIN?");
+    }
+    
+    private void togglePasswordVisibility() {
+        isPasswordVisible = !isPasswordVisible;
+        
+        // Toggle the eye icon
+        if (isPasswordVisible) {
+            passcodeEyeIcon.setImageResource(R.drawable.ic_eye_off);
+            // Show password
+            setPasswordVisibility(true);
+        } else {
+            passcodeEyeIcon.setImageResource(R.drawable.ic_eye);
+            // Hide password
+            setPasswordVisibility(false);
+        }
+    }
+    
+    private void setPasswordVisibility(boolean isVisible) {
+        int inputType = isVisible ? 
+            android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_NORMAL :
+            android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD;
+            
+        code1.setInputType(inputType);
+        code2.setInputType(inputType);
+        code3.setInputType(inputType);
+        code4.setInputType(inputType);
+        
+        // Move cursor to the end after changing input type
+        code1.setSelection(code1.getText().length());
+        code2.setSelection(code2.getText().length());
+        code3.setSelection(code3.getText().length());
+        code4.setSelection(code4.getText().length());
     }
 
     private void verifyPasscode(String enteredPasscode, boolean rememberMe) {

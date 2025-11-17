@@ -132,6 +132,14 @@
                     android:textColor="#136232"
                     android:textSize="24sp" />
 
+                <ImageView
+                    android:id="@+id/passcode_eyecon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_eye"
+                    android:layout_gravity="center_vertical"
+                    app:tint="#E1EFD8" />
+
             </LinearLayout>
 
             <TextView

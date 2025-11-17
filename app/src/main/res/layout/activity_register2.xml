@@ -11,11 +11,6 @@
     android:background="@drawable/bgregister"
     tools:context=".Register2">
 
-
-    <!-- CREATE YOUR ACCOUNT -->
-
-    <!-- CREATE YOUR ACCOUNT -->
-
     <!-- CREATE YOUR ACCOUNT -->
     <TextView
         android:id="@+id/CreateAcc"

@@ -246,7 +246,7 @@ public class Register2 extends AppCompatActivity {
         // Initialize upload card view state
         resetUploadCardView();
     }
-    
+
     private void resetUploadCardView() {
         previewImageView.setVisibility(View.GONE);
         uploadInstructionsLayout.setVisibility(View.VISIBLE);
@@ -320,6 +320,8 @@ public class Register2 extends AppCompatActivity {
         String[] idTypeOptions = {
             "National ID",
             "ePhilID",
+            "Senior Citizens ID",
+            "Persons with Disability (PWD) ID",
             "Driver's License",
             "PhilHealth Card",
             "Pag-IBIG ID",
@@ -328,8 +330,9 @@ public class Register2 extends AppCompatActivity {
             "SSS ID",
             "TIN ID",
             "PRC ID",
-            "POSTAL ID",
-            "Passport"
+            "Postal ID",
+            "Passport",
+            "Others"
         };
         ArrayAdapter<String> idTypeAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, idTypeOptions);
         actvFarmersID.setAdapter(idTypeAdapter);
@@ -641,10 +644,10 @@ public class Register2 extends AppCompatActivity {
         android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
         View dialogView = getLayoutInflater().inflate(R.layout.activity_terms_popup, null);
         builder.setView(dialogView);
-        
+
         android.app.AlertDialog dialog = builder.create();
         dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        
+
         // Initialize views in popup
         TextView tvTitle = dialogView.findViewById(R.id.title);
         TextView tvAcceptanceContent = dialogView.findViewById(R.id.tvAcceptanceContent);
@@ -656,10 +659,10 @@ public class Register2 extends AppCompatActivity {
         TextView tvIntellectualContent = dialogView.findViewById(R.id.tvIntellectualContent);
         TextView tvLiabilityContent = dialogView.findViewById(R.id.tvLiabilityContent);
         TextView tvContactIntro = dialogView.findViewById(R.id.tvContactIntro);
-        
+
         CheckBox cbAgree = dialogView.findViewById(R.id.cbAgree);
         LinearLayout btnContinue = dialogView.findViewById(R.id.btnContinue);
-        
+
         // Apply justified text to paragraph TextViews
         TextView[] paragraphs = new TextView[] {
                 tvAcceptanceContent,
@@ -672,7 +675,7 @@ public class Register2 extends AppCompatActivity {
                 tvLiabilityContent,
                 tvContactIntro
         };
-        
+
         for (TextView tv : paragraphs) {
             if (tv == null) continue;
             ViewGroup parent = (ViewGroup) tv.getParent();
@@ -684,7 +687,7 @@ public class Register2 extends AppCompatActivity {
             parent.removeViewAt(index);
             parent.addView(wv, index);
         }
-        
+
         // Set up continue button
         btnContinue.setOnClickListener(v -> {
             if (cbAgree.isChecked()) {
@@ -696,10 +699,10 @@ public class Register2 extends AppCompatActivity {
                 Toast.makeText(this, "Please agree to the Terms and Conditions", Toast.LENGTH_SHORT).show();
             }
         });
-        
+
         dialog.show();
     }
-    
+
     private WebView createJustifiedWebView(String text) {
         WebView webView = new WebView(this);
         webView.setBackgroundColor(Color.TRANSPARENT);

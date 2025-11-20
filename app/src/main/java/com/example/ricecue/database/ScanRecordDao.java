@@ -38,6 +38,13 @@ public interface ScanRecordDao {
     @Query("SELECT * FROM scan_records WHERE syncedToFirestore = 0")
     List<ScanRecord> getPendingSyncRecords();
 
+    /**
+     * Get pending sync records filtered by farmerId
+     * ✅ CRITICAL: This prevents syncing scans from other accounts when switching users
+     */
+    @Query("SELECT * FROM scan_records WHERE syncedToFirestore = 0 AND farmerId = :farmerId")
+    List<ScanRecord> getPendingSyncRecordsByFarmerId(String farmerId);
+
     @Query("SELECT * FROM scan_records WHERE imagePendingUpload = 1")
     List<ScanRecord> getPendingImageUploads();
 

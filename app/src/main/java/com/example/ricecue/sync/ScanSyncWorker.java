@@ -55,20 +55,27 @@ public class ScanSyncWorker extends Worker {
     }
 
     private void pushUnsyncedScans() {
+        // ✅ CRITICAL FIX: Get current userId first to filter scans
+        String userId = getCurrentUserId();
+        if (userId == null || userId.isEmpty()) {
+            Log.d(TAG, "No userId available, skipping sync");
+            return;
+        }
+
         AppDatabase db = AppDatabase.getInstance(getApplicationContext());
-        List<ScanRecord> pending = db.scanRecordDao().getPendingSyncRecords();
-        Log.d(TAG, "Pending ScanRecord uploads: " + pending.size());
+        // ✅ CRITICAL FIX: Get pending sync records filtered by current userId
+        // This prevents syncing scans from other accounts when switching users
+        List<ScanRecord> pending = db.scanRecordDao().getPendingSyncRecordsByFarmerId(userId);
+        Log.d(TAG, "Pending ScanRecord uploads for userId " + userId + ": " + pending.size());
 
         if (pending.isEmpty()) return;
 
         // ✅ CRITICAL FIX: Get list of scans that exist in Firestore to avoid re-uploading deleted ones
-        String userId = getCurrentUserId();
         java.util.Set<Integer> firestoreIndices = new java.util.HashSet<>();
-        if (userId != null && !userId.isEmpty()) {
-            try {
-                CountDownLatch firestoreCheckLatch = new CountDownLatch(1);
-                com.google.firebase.firestore.FirebaseFirestore firestoreDb = com.google.firebase.firestore.FirebaseFirestore.getInstance();
-                firestoreDb.collection("users")
+        try {
+            CountDownLatch firestoreCheckLatch = new CountDownLatch(1);
+            com.google.firebase.firestore.FirebaseFirestore firestoreDb = com.google.firebase.firestore.FirebaseFirestore.getInstance();
+            firestoreDb.collection("users")
                     .document(userId)
                     .collection("scans")
                     .get()
@@ -86,17 +93,16 @@ public class ScanSyncWorker extends Worker {
                         Log.w(TAG, "Could not check Firestore indices: " + e.getMessage());
                         firestoreCheckLatch.countDown();
                     });
-                
-                // Wait for Firestore check to complete (with timeout)
-                try {
-                    firestoreCheckLatch.await(5, TimeUnit.SECONDS);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    Log.w(TAG, "Firestore check interrupted");
-                }
-            } catch (Exception e) {
-                Log.w(TAG, "Could not check Firestore indices: " + e.getMessage());
+
+            // Wait for Firestore check to complete (with timeout)
+            try {
+                firestoreCheckLatch.await(5, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                Log.w(TAG, "Firestore check interrupted");
             }
+        } catch (Exception e) {
+            Log.w(TAG, "Could not check Firestore indices: " + e.getMessage());
         }
 
         FirestoreScanManager firestore = new FirestoreScanManager(getApplicationContext());
@@ -106,13 +112,13 @@ public class ScanSyncWorker extends Worker {
             // This prevents re-uploading scans that were deleted from Firebase
             boolean hasFirebaseImageUrl = (scan.firebaseImageUrl != null && !scan.firebaseImageUrl.isEmpty());
             boolean existsInFirestore = firestoreIndices.contains(scan.historyIndex);
-            
+
             if (hasFirebaseImageUrl && !existsInFirestore) {
-                Log.w(TAG, "⏳ SKIP re-uploading scan index=" + scan.historyIndex + 
+                Log.w(TAG, "⏳ SKIP re-uploading scan index=" + scan.historyIndex +
                         " (was synced before but missing in Firestore - was deleted, don't re-upload)");
                 continue;
             }
-            
+
             // Prepare countdown to block the worker until each async save finishes (with timeout)
             CountDownLatch latch = new CountDownLatch(1);
 

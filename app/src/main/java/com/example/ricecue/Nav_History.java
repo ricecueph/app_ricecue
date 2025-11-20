@@ -33,6 +33,8 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Nav_History extends AppCompatActivity {
 
@@ -103,13 +105,13 @@ public class Nav_History extends AppCompatActivity {
             // After sync completes, load and display
             loadAndDisplayHistory();
             highlightCurrentPage();
-            
+
             // ✅ ADD: Sync deletions when app opens (runs in background, doesn't block UI)
             String userId = getCurrentUserId();
             if (userId != null && !userId.isEmpty()) {
                 com.example.ricecue.sync.FirestoreToRoomSyncManager deletionSyncManager =
                         com.example.ricecue.sync.FirestoreToRoomSyncManager.getInstance(this);
-                
+
                 deletionSyncManager.syncDeletionsFromSharedPreferences(userId, new com.example.ricecue.sync.FirestoreToRoomSyncManager.SyncCallback() {
                     @Override
                     public void onSuccess(int deletedCount) {
@@ -223,6 +225,13 @@ public class Nav_History extends AppCompatActivity {
         SharedPreferences historyPrefs = getHistoryPrefs();
         SharedPreferences treatmentPrefs = getTreatmentPrefs();
 
+        // ✅ ADD: Get the set of locally deleted indices
+        Set<String> locallyDeletedIndices = historyPrefs.getStringSet("locally_deleted_indices", new HashSet<>());
+        if (locallyDeletedIndices == null) {
+            locallyDeletedIndices = new HashSet<>();
+        }
+        Log.d("NavHistory", "📋 Locally deleted indices (will not display): " + locallyDeletedIndices);
+
         Log.e("NavHistory", "🔍 DEBUG: Reading from history_" + userId);
         Log.e("NavHistory", "🔍 DEBUG: Reading from treatment_history_" + userId);
 
@@ -261,6 +270,12 @@ public class Nav_History extends AppCompatActivity {
 
         for (int i = 1; i <= maxCount; i++) {
             final int historyIndex = i;
+
+            // ✅ ADD: Skip if this index was locally deleted
+            if (locallyDeletedIndices.contains(String.valueOf(historyIndex))) {
+                Log.d("NavHistory", "⏭️ Skipping index " + historyIndex + " - locally deleted by user");
+                continue;
+            }
 
             // Get data from history SharedPreferences
             String historyDiseaseName = historyPrefs.getString("disease_name_" + historyIndex, "");
@@ -560,6 +575,22 @@ public class Nav_History extends AppCompatActivity {
         menuDots.setLayoutParams(dotsLp);
         menuDots.setImageResource(R.drawable.ic_menu_dots);
         menuDots.setColorFilter(android.graphics.Color.parseColor("#757575"));
+
+        // ✅ ADD: Make menu dots clickable with delete functionality
+        menuDots.setOnClickListener(v -> {
+            // Consume the click event to prevent card click
+            v.setTag("menu_clicked");
+            // Show delete confirmation dialog
+            showDeleteDialog(historyIndex, diseaseName);
+        });
+
+        // ✅ ADD: Prevent card click when menu dots are clicked
+        menuDots.setClickable(true);
+        menuDots.setFocusable(true);
+
+        // ✅ ADD: Set tag on menuDots for easy identification
+        menuDots.setTag("menu_dots_" + historyIndex);
+
         titleRow.addView(menuDots);
 
         // Severity row - Hide for Healthy records
@@ -647,6 +678,21 @@ public class Nav_History extends AppCompatActivity {
         } else {
             // Normal disease records are clickable
             card.setOnClickListener(v -> {
+                // ✅ ADD: Don't navigate if menu dots were clicked
+                // Check if any child view has the menu_clicked tag
+                if (v instanceof CardView) {
+                    View rootView = ((CardView) v).getChildAt(0);
+                    if (rootView != null) {
+                        View menuDotsView = rootView.findViewWithTag("menu_dots_" + historyIndex);
+                        if (menuDotsView != null && "menu_clicked".equals(menuDotsView.getTag())) {
+                            // Menu dots was clicked, don't navigate
+                            // Reset the tag for next time
+                            menuDotsView.setTag("menu_dots_" + historyIndex);
+                            return;
+                        }
+                    }
+                }
+
                 String damagePercentage = prefs.getString("damage_percentage_" + historyIndex, "0");
                 int accuracy = prefs.getInt("accuracy_" + historyIndex, 0);
 
@@ -717,8 +763,8 @@ public class Nav_History extends AppCompatActivity {
         // ✅ STEP 1: Check local files FIRST for instant preview (fastest)
         java.io.File imagesDir = new java.io.File(getFilesDir(), "rice_scans");
         if (imagesDir.exists()) {
-            java.io.File[] imageFiles = imagesDir.listFiles((dir, name) -> 
-                name.startsWith("scan_" + historyIndex + "_") && name.endsWith(".jpg")
+            java.io.File[] imageFiles = imagesDir.listFiles((dir, name) ->
+                    name.startsWith("scan_" + historyIndex + "_") && name.endsWith(".jpg")
             );
             if (imageFiles != null && imageFiles.length > 0 && imageFiles[0].exists()) {
                 Log.d("NavHistory", "✅ Found local image file directly for index " + historyIndex);
@@ -737,7 +783,7 @@ public class Nav_History extends AppCompatActivity {
                 }
             }
         }
-        
+
         // ✅ STEP 2: Check local thumbnail
         java.io.File thumbnailsDir = new java.io.File(getFilesDir(), "thumbnails");
         if (thumbnailsDir.exists()) {
@@ -759,7 +805,7 @@ public class Nav_History extends AppCompatActivity {
                 }
             }
         }
-        
+
         // ✅ STEP 3: Check SharedPreferences for local path
         SharedPreferences historyPrefsLocal = getHistoryPrefs();
         String debugLocalPath = historyPrefsLocal.getString("local_image_path_" + historyIndex, null);
@@ -1443,7 +1489,7 @@ public class Nav_History extends AppCompatActivity {
                 @Override
                 public void onSuccess(int deletedCount) {
                     Log.d("NavHistory", "✅ Room DB deletion sync complete: " + deletedCount + " scans removed");
-                    
+
                     // ✅ SYNC 2: Delete from SharedPreferences (this is the key fix!)
                     syncManager.syncDeletionsFromSharedPreferences(userId, new com.example.ricecue.sync.FirestoreToRoomSyncManager.SyncCallback() {
                         @Override
@@ -1535,6 +1581,13 @@ public class Nav_History extends AppCompatActivity {
                     SharedPreferences historyPrefs = getHistoryPrefs();
                     SharedPreferences treatmentPrefs = getTreatmentPrefs();
 
+                    // ✅ ADD: Get the set of locally deleted indices
+                    Set<String> locallyDeletedIndices = historyPrefs.getStringSet("locally_deleted_indices", new HashSet<>());
+                    if (locallyDeletedIndices == null) {
+                        locallyDeletedIndices = new HashSet<>();
+                    }
+                    Log.d("NavHistory", "📋 Locally deleted indices (will skip sync): " + locallyDeletedIndices);
+
                     // DON'T clear - just overwrite/merge data from Firestore
                     // Clearing causes data loss and race conditions
                     Log.e("NavHistory", "📝 Merging Firestore data with local SharedPreferences (NOT clearing)");
@@ -1546,6 +1599,14 @@ public class Nav_History extends AppCompatActivity {
 
                     for (DocumentSnapshot doc : queryDocumentSnapshots) {
                         try {
+                            // ✅ ADD: Skip if marked as deleted in Firestore
+                            Boolean isDeleted = doc.getBoolean("isDeleted");
+                            if (isDeleted != null && isDeleted) {
+                                Long indexLong = doc.getLong("historyIndex");
+                                Log.d("NavHistory", "⏭️ Skipping index " + (indexLong != null ? indexLong.intValue() : "unknown") + " - marked as deleted in Firestore");
+                                continue;
+                            }
+
                             // Get historyIndex from Firestore
                             Long indexLong = doc.getLong("historyIndex");
                             if (indexLong == null) {
@@ -1553,6 +1614,15 @@ public class Nav_History extends AppCompatActivity {
                                 continue;
                             }
                             int historyIndex = indexLong.intValue();
+
+                            // ✅ ADD: Skip if this index was locally deleted by user
+                            if (locallyDeletedIndices.contains(String.valueOf(historyIndex))) {
+                                Log.d("NavHistory", "⏭️ Skipping index " + historyIndex + " - locally deleted by user");
+                                if (historyIndex > maxIndex) {
+                                    maxIndex = historyIndex; // Still track max index for count
+                                }
+                                continue; // Don't sync this card back
+                            }
 
                             if (historyIndex > maxIndex) {
                                 maxIndex = historyIndex;
@@ -1893,6 +1963,145 @@ public class Nav_History extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     Log.e("NavHistory", "Failed to fetch rescans: " + e.getMessage());
                     if (onScanComplete != null) onScanComplete.run();
+                });
+    }
+
+    /**
+     * Show delete confirmation dialog for a history card
+     */
+    private void showDeleteDialog(int historyIndex, String diseaseName) {
+        androidx.appcompat.app.AlertDialog.Builder builder = new androidx.appcompat.app.AlertDialog.Builder(this);
+        builder.setTitle("Delete Scan");
+        builder.setMessage("Are you sure you want to delete this scan?");
+        builder.setPositiveButton("Delete", (dialog, which) -> {
+            deleteCardLocally(historyIndex);
+        });
+        builder.setNegativeButton("Cancel", (dialog, which) -> {
+            dialog.dismiss();
+        });
+        builder.setCancelable(true);
+        builder.show();
+    }
+
+    /**
+     * Delete card data from local SharedPreferences only (not from database)
+     * Also marks the Firestore document as deleted so web won't show it
+     */
+    private void deleteCardLocally(int historyIndex) {
+        try {
+            String userId = getCurrentUserId();
+            SharedPreferences historyPrefs = getHistoryPrefs();
+            SharedPreferences treatmentPrefs = getTreatmentPrefs();
+
+            // ✅ ADD: Get the set of locally deleted indices
+            Set<String> deletedIndices = historyPrefs.getStringSet("locally_deleted_indices", new HashSet<>());
+            if (deletedIndices == null) {
+                deletedIndices = new HashSet<>();
+            }
+            // Create a mutable copy (SharedPreferences returns immutable set)
+            Set<String> mutableDeletedIndices = new HashSet<>(deletedIndices);
+            mutableDeletedIndices.add(String.valueOf(historyIndex));
+
+            // Delete from history SharedPreferences
+            SharedPreferences.Editor historyEditor = historyPrefs.edit();
+            historyEditor.remove("disease_name_" + historyIndex);
+            historyEditor.remove("severity_" + historyIndex);
+            historyEditor.remove("damage_percentage_" + historyIndex);
+            historyEditor.remove("treatment_text_" + historyIndex);
+            historyEditor.remove("timestamp_" + historyIndex);
+            historyEditor.remove("accuracy_" + historyIndex);
+            historyEditor.remove("paddy_location_" + historyIndex);
+            historyEditor.remove("status_" + historyIndex);
+            historyEditor.remove("firebase_image_url_" + historyIndex);
+            historyEditor.remove("local_image_path_" + historyIndex);
+
+            // ✅ ADD: Save the updated deleted indices set
+            historyEditor.putStringSet("locally_deleted_indices", mutableDeletedIndices);
+            historyEditor.apply();
+
+            // Delete from treatment SharedPreferences
+            SharedPreferences.Editor treatmentEditor = treatmentPrefs.edit();
+            treatmentEditor.remove("disease_name_" + historyIndex);
+            treatmentEditor.remove("severity_" + historyIndex);
+            treatmentEditor.remove("damage_percentage_" + historyIndex);
+            treatmentEditor.remove("treatment_text_" + historyIndex);
+            treatmentEditor.remove("timestamp_" + historyIndex);
+            treatmentEditor.remove("accuracy_" + historyIndex);
+            treatmentEditor.remove("paddy_location_" + historyIndex);
+            treatmentEditor.remove("status_" + historyIndex);
+            treatmentEditor.remove("firebase_image_url_" + historyIndex);
+            treatmentEditor.remove("local_image_path_" + historyIndex);
+            treatmentEditor.remove("checkbox_1_" + historyIndex);
+            treatmentEditor.remove("checkbox_2_" + historyIndex);
+            treatmentEditor.remove("checkbox_3_" + historyIndex);
+            treatmentEditor.remove("checkbox_4_" + historyIndex);
+            treatmentEditor.apply();
+
+            Log.d("NavHistory", "✅ Deleted card locally from SharedPreferences: index " + historyIndex);
+            Log.d("NavHistory", "✅ Added to locally_deleted_indices set (will not sync from Firestore)");
+
+            // ✅ ADD: Mark as deleted in Firestore (so web won't show it)
+            markScanAsDeletedInFirestore(userId, historyIndex);
+
+            // Refresh the display
+            runOnUiThread(() -> {
+                loadAndDisplayHistory();
+                android.widget.Toast.makeText(Nav_History.this,
+                        "Scan deleted locally",
+                        android.widget.Toast.LENGTH_SHORT).show();
+            });
+
+        } catch (Exception e) {
+            Log.e("NavHistory", "❌ Error deleting card locally: " + e.getMessage(), e);
+            runOnUiThread(() -> {
+                android.widget.Toast.makeText(Nav_History.this,
+                        "Error deleting scan",
+                        android.widget.Toast.LENGTH_SHORT).show();
+            });
+        }
+    }
+
+    /**
+     * Mark scan as deleted in Firestore (adds isDeleted flag)
+     * This prevents the web from displaying it, but keeps data in database
+     */
+    private void markScanAsDeletedInFirestore(String userId, int historyIndex) {
+        if (userId == null || userId.isEmpty()) {
+            Log.w("NavHistory", "⚠️ Cannot mark as deleted in Firestore - no userId");
+            return;
+        }
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        // Find the scan document by historyIndex
+        db.collection("users")
+                .document(userId)
+                .collection("scans")
+                .whereEqualTo("historyIndex", historyIndex)
+                .get()
+                .addOnSuccessListener(querySnapshot -> {
+                    if (!querySnapshot.isEmpty()) {
+                        // Update all matching documents (should only be one)
+                        for (DocumentSnapshot doc : querySnapshot.getDocuments()) {
+                            Map<String, Object> updates = new HashMap<>();
+                            updates.put("isDeleted", true);
+                            updates.put("deletedAt", com.google.firebase.Timestamp.now());
+                            updates.put("updatedAt", com.google.firebase.Timestamp.now());
+
+                            doc.getReference().update(updates)
+                                    .addOnSuccessListener(aVoid -> {
+                                        Log.d("NavHistory", "✅ Marked scan as deleted in Firestore: " + doc.getId());
+                                    })
+                                    .addOnFailureListener(e -> {
+                                        Log.e("NavHistory", "❌ Failed to mark as deleted in Firestore: " + e.getMessage());
+                                    });
+                        }
+                    } else {
+                        Log.d("NavHistory", "⚠️ Scan not found in Firestore (may not be synced yet): index " + historyIndex);
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    Log.e("NavHistory", "❌ Error querying Firestore for deletion: " + e.getMessage());
                 });
     }
 

@@ -1,5 +1,6 @@
 package com.example.ricecue;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.ViewGroup;
@@ -27,6 +28,10 @@ public class TermsCondition extends AppCompatActivity {
         // Initialize views
         cbAgree = findViewById(R.id.cbAgree);
         btnContinue = findViewById(R.id.btnContinue);
+
+        // Set checkbox as checked and disable it
+        cbAgree.setChecked(true);
+        cbAgree.setEnabled(false);
 
         // Identify paragraph TextViews to convert to justified WebViews
         TextView tvAcceptanceContent = findViewById(R.id.tvAcceptanceContent);
@@ -63,14 +68,11 @@ public class TermsCondition extends AppCompatActivity {
             parent.addView(wv, index);
         }
 
-
         btnContinue.setOnClickListener(v -> {
-            if (cbAgree.isChecked()) {
-                Toast.makeText(TermsCondition.this, "Terms accepted", Toast.LENGTH_SHORT).show();
-                finish();
-            } else {
-                Toast.makeText(TermsCondition.this, "Please agree to the Terms and Conditions", Toast.LENGTH_SHORT).show();
-            }
+            // Navigate back to Nav_Profile
+            Intent intent = new Intent(TermsCondition.this, Nav_Profile.class);
+            startActivity(intent);
+            finish();
         });
     }
 
@@ -101,7 +103,4 @@ public class TermsCondition extends AppCompatActivity {
         webView.setLayoutParams(lp);
         return webView;
     }
-
-    // removed HTML page builder to preserve existing layout structure
-
 }

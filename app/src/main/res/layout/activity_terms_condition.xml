@@ -334,7 +334,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="itsricecue@gmail.com"
+                        android:text="ricecueph@gmail.com"
                         android:textColor="#333333"
                         android:fontFamily="@font/poppins"
                         android:textSize="14sp" />

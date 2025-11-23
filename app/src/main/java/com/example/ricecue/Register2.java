@@ -354,7 +354,7 @@ public class Register2 extends AppCompatActivity {
         cpasscode2.setInputType(visibleInputType);
         cpasscode3.setInputType(visibleInputType);
         cpasscode4.setInputType(visibleInputType);
-        
+
         // Initially show the passcodes as visible
         isPasscodeVisible = true;
         isConfirmPasscodeVisible = true;

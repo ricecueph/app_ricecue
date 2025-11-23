@@ -659,8 +659,8 @@ public class Nav_History extends AppCompatActivity {
             statusBadge.setTextColor(android.graphics.Color.parseColor("#5DC486"));
             statusBadge.setText("Healthy");
         } else if ("archived".equals(normalized) || "archive".equals(normalized)) {
-            background.setColor(android.graphics.Color.parseColor("#FDDBDB"));
-            statusBadge.setTextColor(android.graphics.Color.parseColor("#F54B5F"));
+            background.setColor(android.graphics.Color.parseColor("#CED0D2"));
+            statusBadge.setTextColor(android.graphics.Color.parseColor("#6B7280"));
             statusBadge.setText("archive");
         } else {
             // Default fallback
@@ -990,35 +990,91 @@ public class Nav_History extends AppCompatActivity {
     }
 
     private void applySeverityStyle(TextView severityText, String severity) {
-        String severityLower = severity.toLowerCase().trim();
-        int backgroundDrawable;
-        int textColor;
+        try {
+            if (severity == null || severityText == null) {
+                return;
+            }
+            
+            String severityLower = severity.toLowerCase().trim();
+            int backgroundColor;
+            int textColor;
 
-        switch (severityLower) {
-            case "healthy":
-                backgroundDrawable = R.drawable.bg_healthy;
-                textColor = Color.parseColor("#5DC486");
-                break;
-            case "mild":
-                backgroundDrawable = R.drawable.bg_mild;
-                textColor = Color.parseColor("#1E88E5");
-                break;
-            case "moderate":
-                backgroundDrawable = R.drawable.bg_moderate;
-                textColor = Color.parseColor("#F49A47");
-                break;
-            case "severe":
-                backgroundDrawable = R.drawable.bg_severe;
-                textColor = Color.parseColor("#F54B5F");
-                break;
-            default:
-                backgroundDrawable = R.drawable.bg_mild;
-                textColor = Color.parseColor("#1E88E5");
-                break;
+            switch (severityLower) {
+                case "healthy":
+                    backgroundColor = Color.parseColor("#CCFFEA");
+                    textColor = Color.parseColor("#5DC486");
+                    break;
+                case "mild":
+                    backgroundColor = Color.parseColor("#DEEFF5");  // Light blue background
+                    textColor = Color.parseColor("#1E88E5");        // Dark blue text
+                    break;
+                case "moderate":
+                    backgroundColor = Color.parseColor("#FFF1CC");   // Light orange background
+                    textColor = Color.parseColor("#F49A47");        // Orange text
+                    break;
+                case "severe":
+                    backgroundColor = Color.parseColor("#FDDBDB");   // Light red background
+                    textColor = Color.parseColor("#F54B5F");        // Red text
+                    break;
+                default:
+                    backgroundColor = Color.parseColor("#DEEFF5");   // Default to mild
+                    textColor = Color.parseColor("#1E88E5");
+                    break;
+            }
+
+            // Set background color with rounded corners
+            android.graphics.drawable.GradientDrawable drawable = new android.graphics.drawable.GradientDrawable();
+            drawable.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+            float cornerRadius = 16 * getResources().getDisplayMetrics().density;
+            drawable.setCornerRadius(cornerRadius > 0 ? cornerRadius : 16f);
+            drawable.setColor(backgroundColor);
+            
+            // Apply background on UI thread to prevent potential issues
+            severityText.post(() -> {
+                try {
+                    severityText.setBackground(drawable);
+                } catch (Exception e) {
+                    // Fallback to default background if there's an error
+                    severityText.setBackgroundColor(backgroundColor);
+                }
+            });
+            
+            // Set text properties on UI thread
+            severityText.post(() -> {
+                try {
+                    severityText.setTextColor(textColor);
+                    // Try to load Poppins font, fallback to default bold if it fails
+                    try {
+                        android.graphics.Typeface typeface = android.graphics.Typeface.createFromAsset(getAssets(), "fonts/poppins.ttf");
+                        if (typeface != null) {
+                            severityText.setTypeface(typeface, android.graphics.Typeface.BOLD);
+                        } else {
+                            severityText.setTypeface(null, android.graphics.Typeface.BOLD);
+                        }
+                    } catch (Exception e) {
+                        severityText.setTypeface(null, android.graphics.Typeface.BOLD);
+                    }
+                    severityText.setAllCaps(false);
+
+                    // Add padding
+                    int padding = (int) (8 * getResources().getDisplayMetrics().density);
+                    severityText.setPadding(padding, padding/2, padding, padding/2);
+                } catch (Exception e) {
+                    Log.e("NavHistory", "Error applying text styles: " + e.getMessage());
+                }
+            });
+            
+        } catch (Exception e) {
+            Log.e("NavHistory", "Error in applySeverityStyle: " + e.getMessage());
+            // Set default styling if something goes wrong
+            try {
+                severityText.setBackgroundColor(Color.LTGRAY);
+                severityText.setTextColor(Color.BLACK);
+                severityText.setTypeface(null, android.graphics.Typeface.BOLD);
+            } catch (Exception ex) {
+                // Last resort
+            }
         }
-
-        severityText.setBackgroundResource(backgroundDrawable);
-        severityText.setTextColor(textColor);
     }
 
     /**

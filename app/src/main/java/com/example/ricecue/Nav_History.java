@@ -540,7 +540,7 @@ public class Nav_History extends AppCompatActivity {
             dateTv.setLayoutParams(dateLp);
             dateTv.setTextColor(android.graphics.Color.parseColor("#757575"));
             dateTv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 9);
-            dateTv.setText(new java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault()).format(new java.util.Date(timestamp)));
+            dateTv.setText(new java.text.SimpleDateFormat("MM/dd/yyyy", java.util.Locale.getDefault()).format(new java.util.Date(timestamp)));
             timeDateRow.addView(dateTv);
         } else {
             timeDateRow.setVisibility(View.GONE);
@@ -1243,7 +1243,7 @@ public class Nav_History extends AppCompatActivity {
                     // Update date text fields to show selected period range
                     TextView startDateText = filterView.findViewById(R.id.start_date_text);
                     TextView endDateText = filterView.findViewById(R.id.end_date_text);
-                    java.text.SimpleDateFormat dateFormat = new java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault());
+                    java.text.SimpleDateFormat dateFormat = new java.text.SimpleDateFormat("MM/dd/yyyy", java.util.Locale.getDefault());
                     if (startDateText != null) startDateText.setText(dateFormat.format(start.getTime()));
                     if (endDateText != null) endDateText.setText(dateFormat.format(end.getTime()));
                 }
@@ -1282,7 +1282,7 @@ public class Nav_History extends AppCompatActivity {
                         selectedDate.set(Calendar.SECOND, 0);
                         selectedDate.set(Calendar.MILLISECOND, 0);
                         startDate = selectedDate.getTimeInMillis();
-                        dateText.setText(new java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault()).format(selectedDate.getTime()));
+                        dateText.setText(new java.text.SimpleDateFormat("MM/dd/yyyy", java.util.Locale.getDefault()).format(selectedDate.getTime()));
                         // Clear period selections when custom date range is used
                         selectedPeriods.clear();
                     } else {
@@ -1292,7 +1292,7 @@ public class Nav_History extends AppCompatActivity {
                         selectedDate.set(Calendar.SECOND, 59);
                         selectedDate.set(Calendar.MILLISECOND, 999);
                         endDate = selectedDate.getTimeInMillis();
-                        dateText.setText(new java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault()).format(selectedDate.getTime()));
+                        dateText.setText(new java.text.SimpleDateFormat("MM/dd/yyyy", java.util.Locale.getDefault()).format(selectedDate.getTime()));
                         // Clear period selections when custom date range is used
                         selectedPeriods.clear();
                     }
@@ -1382,7 +1382,7 @@ public class Nav_History extends AppCompatActivity {
         // Text search filter
         if (currentQuery != null && !currentQuery.isEmpty()) {
             String timeStr = new java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(new java.util.Date(timestamp));
-            String dateStr = new java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault()).format(new java.util.Date(timestamp));
+            String dateStr = new java.text.SimpleDateFormat("MM/dd/yyyy", java.util.Locale.getDefault()).format(new java.util.Date(timestamp));
             String haystack = (diseaseName + " " + severity + " " + status + " " + timeStr + " " + dateStr).toLowerCase();
             if (!haystack.contains(currentQuery)) {
                 if ("Healthy".equalsIgnoreCase(diseaseName)) {

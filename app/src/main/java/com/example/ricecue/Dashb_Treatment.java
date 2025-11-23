@@ -382,10 +382,10 @@ public class Dashb_Treatment extends AppCompatActivity {
 
                     if (isStartDate) {
                         startDate = selectedDate.getTimeInMillis();
-                        dateText.setText(new SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(selectedDate.getTime()));
+                        dateText.setText(new SimpleDateFormat("MM/dd/yyyy", Locale.getDefault()).format(selectedDate.getTime()));
                     } else {
                         endDate = selectedDate.getTimeInMillis();
-                        dateText.setText(new SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(selectedDate.getTime()));
+                        dateText.setText(new SimpleDateFormat("MM/dd/yyyy", Locale.getDefault()).format(selectedDate.getTime()));
                     }
                 },
                 calendar.get(Calendar.YEAR),
@@ -511,7 +511,7 @@ public class Dashb_Treatment extends AppCompatActivity {
 
         // Update time and date
         SimpleDateFormat timeFormat = new SimpleDateFormat("h:mm a", Locale.getDefault());
-        SimpleDateFormat dateFormat = new SimpleDateFormat("MMM d, yyyy", Locale.getDefault());
+        SimpleDateFormat dateFormat = new SimpleDateFormat("MM/dd/yyyy", Locale.getDefault());
 
         if (timeText != null) timeText.setText(timeFormat.format(new Date(timestamp)));
 

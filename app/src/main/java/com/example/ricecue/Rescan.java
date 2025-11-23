@@ -2406,7 +2406,7 @@ public class Rescan extends AppCompatActivity {
 
         // Set timestamp
         if (dateTime != null) {
-            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MMMM d, yyyy - h:mm a", java.util.Locale.getDefault());
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MMM d, yyyy - h:mm a", java.util.Locale.getDefault());
             dateTime.setText(sdf.format(new java.util.Date(displayTimestamp)));
         }
     }

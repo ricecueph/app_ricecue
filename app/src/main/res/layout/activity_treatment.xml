@@ -29,7 +29,7 @@
         android:scaleType="fitCenter"
         android:adjustViewBounds="true"
         android:layout_marginStart="24dp"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="5dp"
         app:layout_constraintStart_toStartOf="@id/topGreenBackground"
         app:layout_constraintTop_toTopOf="@id/topGreenBackground"
         app:layout_constraintBottom_toBottomOf="@id/topGreenBackground"
@@ -41,7 +41,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginTop="-2dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="0dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topGreenBackground"
@@ -125,7 +125,6 @@
                         android:id="@+id/treatmentTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="-5dp"
                         android:text="Copper-based Fungicide"
                         android:fontFamily="@font/poppins"
                         android:textColor="#2E7D32"
@@ -137,7 +136,7 @@
                         android:id="@+id/treatmentFrequency"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
+                        android:layout_marginTop="0dp"
                         android:text=""
                         android:fontFamily="@font/poppins"
                         android:textColor="#666666"
@@ -148,12 +147,12 @@
                         android:id="@+id/treatmentText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
+                        android:layout_marginTop="0dp"
                         android:text=""
                         android:fontFamily="@font/poppins"
                         android:textColor="#666666"
                         android:textSize="14sp"
-                        android:visibility="visible" />
+                        android:visibility="gone" />
 
                     <!-- Dosage Badge -->
                     <TextView
@@ -161,6 +160,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="end"
+                        android:layout_marginTop="0dp"
                         android:background="@drawable/green_rounded_bg"
                         android:paddingHorizontal="12dp"
                         android:paddingVertical="6dp"
@@ -172,7 +172,6 @@
                         android:visibility="gone" />
 
                 </LinearLayout>
-
             </androidx.cardview.widget.CardView>
 
             <!-- Paddy Treatment Section -->
@@ -282,7 +281,7 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
+                android:layout_marginBottom="1dp"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="4dp"
                 app:cardBackgroundColor="#2E7D32">
@@ -342,7 +341,7 @@
             android:id="@+id/btSaveTreatment"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="8dp"
             android:background="@drawable/button_rectangle"
             android:orientation="horizontal"
             android:gravity="center"
@@ -376,7 +375,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:fontFamily="@font/poppins"
-            android:layout_marginBottom="20dp"
+            android:layout_marginBottom="34dp"
             android:text="Do it Later"
             android:textColor="#FFFFFF"
             android:textSize="14sp"

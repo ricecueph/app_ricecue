@@ -3,6 +3,7 @@ package com.example.ricecue;
 import android.Manifest;
 import android.app.Dialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.Bitmap;
@@ -14,6 +15,7 @@ import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.view.View;
+import android.content.SharedPreferences;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -98,6 +100,8 @@ public class Btn_Rescan extends AppCompatActivity {
 
     // Location manager for GPS tracking
     private CustomLocationManager locationManager;
+    private SharedPreferences sharedPreferences;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -152,7 +156,7 @@ public class Btn_Rescan extends AppCompatActivity {
         btnCapture.setOnClickListener(v -> captureAndAnalyzePhoto());
         btnGallery.setOnClickListener(v -> openGallery());
         btnFlash.setOnClickListener(v -> toggleFlash());
-        btnHelp.setOnClickListener(v -> Toast.makeText(this, "Point at a rice leaf and capture or select from gallery.", Toast.LENGTH_LONG).show());
+        btnHelp.setOnClickListener(v -> showSnapTipsDialog(false)); // Always show when help button clicked
     }
 
     private void setupGalleryLauncher() {
@@ -625,6 +629,72 @@ public class Btn_Rescan extends AppCompatActivity {
                 }
             });
         }
+    }
+
+    private void showSnapTipsDialogIfNeeded() {
+        // Check if user has disabled snap tips
+        boolean dontShowAgain = sharedPreferences.getBoolean("dont_show_snap_tips", false);
+
+        if (!dontShowAgain) {
+            showSnapTipsDialog(true); // Show with "Don't show again" option
+        } else {
+            Log.d(TAG, "Snap tips dialog disabled by user preference");
+        }
+    }
+
+    /**
+     * Show snap tips dialog with correct/incorrect capture examples
+     * @param showDontShowAgain Whether to show the "Don't show again" button
+     */
+    private void showSnapTipsDialog(boolean showDontShowAgain) {
+        Dialog tipsDialog = new Dialog(this);
+        tipsDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        tipsDialog.setContentView(R.layout.activity_snaptips);
+
+        // Make dialog background transparent
+        Window window = tipsDialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            // Set dialog to match parent width with some padding
+            WindowManager.LayoutParams params = window.getAttributes();
+            params.width = WindowManager.LayoutParams.MATCH_PARENT;
+            params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            window.setAttributes(params);
+        }
+
+        // Find the "Okay" button and set click listener
+        TextView btnGotIt = tipsDialog.findViewById(R.id.btn_got_it);
+        if (btnGotIt != null) {
+            btnGotIt.setOnClickListener(v -> {
+                tipsDialog.dismiss();
+                Log.d(TAG, "Snap tips dialog closed");
+            });
+        }
+
+        // Find the "Don't show again" button
+        TextView btnDontShow = tipsDialog.findViewById(R.id.btn_dont_show);
+        if (btnDontShow != null) {
+            if (showDontShowAgain) {
+                // Show the button
+                btnDontShow.setVisibility(View.VISIBLE);
+                btnDontShow.setOnClickListener(v -> {
+                    // Save preference
+                    sharedPreferences.edit().putBoolean("dont_show_snap_tips", true).apply();
+                    tipsDialog.dismiss();
+                    Toast.makeText(this, "Snap tips won't show automatically. Access via help button.", Toast.LENGTH_LONG).show();
+                    Log.d(TAG, "User disabled snap tips auto-display");
+                });
+            } else {
+                // Hide the button when opened via help button
+                btnDontShow.setVisibility(View.GONE);
+            }
+        }
+
+        // Allow dismissing by touching outside
+        tipsDialog.setCancelable(true);
+
+        tipsDialog.show();
+        Log.d(TAG, "Snap tips dialog displayed (showDontShowAgain: " + showDontShowAgain + ")");
     }
 
     @Override

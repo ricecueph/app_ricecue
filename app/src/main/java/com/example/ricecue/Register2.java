@@ -318,21 +318,21 @@ public class Register2 extends AppCompatActivity {
 
     private void setupFarmersIdDropdown() {
         String[] idTypeOptions = {
-            "National ID",
-            "ePhilID",
-            "Senior Citizens ID",
-            "Persons with Disability (PWD) ID",
-            "Driver's License",
-            "PhilHealth Card",
-            "Pag-IBIG ID",
-            "UMID",
-            "Voter's ID/Certificate",
-            "SSS ID",
-            "TIN ID",
-            "PRC ID",
-            "Postal ID",
-            "Passport",
-            "Others"
+                "National ID",
+                "ePhilID",
+                "Senior Citizens ID",
+                "Persons with Disability (PWD) ID",
+                "Driver's License",
+                "PhilHealth Card",
+                "Pag-IBIG ID",
+                "UMID",
+                "Voter's ID/Certificate",
+                "SSS ID",
+                "TIN ID",
+                "PRC ID",
+                "Postal ID",
+                "Passport",
+                "Others"
         };
         ArrayAdapter<String> idTypeAdapter = new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, idTypeOptions);
         actvFarmersID.setAdapter(idTypeAdapter);
@@ -343,17 +343,21 @@ public class Register2 extends AppCompatActivity {
         passcodeEyeIcon.setImageResource(R.drawable.ic_eye_off);
         cpasscodeEyeIcon.setImageResource(R.drawable.ic_eye_off);
 
-        // Set input type to password (dots)
-        int passwordInputType = android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD;
-        passcode1.setInputType(passwordInputType);
-        passcode2.setInputType(passwordInputType);
-        passcode3.setInputType(passwordInputType);
-        passcode4.setInputType(passwordInputType);
+        // Set input type to number (visible) by default
+        int visibleInputType = android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_NORMAL;
+        passcode1.setInputType(visibleInputType);
+        passcode2.setInputType(visibleInputType);
+        passcode3.setInputType(visibleInputType);
+        passcode4.setInputType(visibleInputType);
 
-        cpasscode1.setInputType(passwordInputType);
-        cpasscode2.setInputType(passwordInputType);
-        cpasscode3.setInputType(passwordInputType);
-        cpasscode4.setInputType(passwordInputType);
+        cpasscode1.setInputType(visibleInputType);
+        cpasscode2.setInputType(visibleInputType);
+        cpasscode3.setInputType(visibleInputType);
+        cpasscode4.setInputType(visibleInputType);
+        
+        // Initially show the passcodes as visible
+        isPasscodeVisible = true;
+        isConfirmPasscodeVisible = true;
     }
     private void setupPasswordVisibilityToggles() {
         // Toggle for main passcode
@@ -371,12 +375,18 @@ public class Register2 extends AppCompatActivity {
 
     private void togglePasscodeVisibility(boolean isVisible, EditText field1, EditText field2, EditText field3, EditText field4, ImageView eyeIcon) {
         int inputType = isVisible ?
-                android.text.InputType.TYPE_CLASS_NUMBER :
+                android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_NORMAL :
                 android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD;
 
         // Update icon
         int iconResource = isVisible ? R.drawable.ic_eye : R.drawable.ic_eye_off;
         eyeIcon.setImageResource(iconResource);
+
+        // Get current text for each field
+        String text1 = field1.getText().toString();
+        String text2 = field2.getText().toString();
+        String text3 = field3.getText().toString();
+        String text4 = field4.getText().toString();
 
         // Update input type for all fields
         field1.setInputType(inputType);
@@ -384,7 +394,13 @@ public class Register2 extends AppCompatActivity {
         field3.setInputType(inputType);
         field4.setInputType(inputType);
 
-        // Preserve the text and cursor position
+        // Set the text again to ensure proper display
+        field1.setText(text1);
+        field2.setText(text2);
+        field3.setText(text3);
+        field4.setText(text4);
+
+        // Move cursor to the end of each field
         field1.setSelection(field1.getText().length());
         field2.setSelection(field2.getText().length());
         field3.setSelection(field3.getText().length());
@@ -780,7 +796,7 @@ public class Register2 extends AppCompatActivity {
                         if (photoUri != null) { // Only validate old camera images, not CameraOverlay images
                             isValid = isValidImageType(imageUriResult) && isValidImageSize(imageUriResult);
                         }
-                        
+
                         if (isValid) {
                             this.selectedImageUri = imageUriResult; // Set class variable for upload
                             this.capturedImageBitmap = null;
@@ -905,62 +921,62 @@ public class Register2 extends AppCompatActivity {
                     Log.e(TAG, "Error class: " + e.getClass().getSimpleName());
                     Log.e(TAG, "Error message: " + e.getMessage());
                     Log.e(TAG, "Full error: ", e);
-                    
+
                     String errorMessage = "Verification failed. ";
                     String errorMsg = e.getMessage() != null ? e.getMessage() : "";
-                    
+
                     // Check error message for specific Firebase error patterns
                     if (errorMsg != null && !errorMsg.isEmpty()) {
                         String lowerMsg = errorMsg.toLowerCase();
-                        
+
                         // Check for blocked device/IP errors
-                        if (lowerMsg.contains("blocked") || lowerMsg.contains("block") || 
-                            lowerMsg.contains("we have blocked") || lowerMsg.contains("your device")) {
+                        if (lowerMsg.contains("blocked") || lowerMsg.contains("block") ||
+                                lowerMsg.contains("we have blocked") || lowerMsg.contains("your device")) {
                             errorMessage = "Device/IP blocked due to too many requests. Please wait 24 hours or try using a different network.";
                             Log.e(TAG, "⚠️ DEVICE BLOCKED: Firebase has blocked this device/IP");
                             Log.e(TAG, "SOLUTION: Wait 24 hours, use a different network, or contact Firebase support");
-                        } 
+                        }
                         // Check for quota exceeded errors
-                        else if (lowerMsg.contains("quota") || lowerMsg.contains("exceeded") || 
-                                 lowerMsg.contains("quota_exceeded")) {
+                        else if (lowerMsg.contains("quota") || lowerMsg.contains("exceeded") ||
+                                lowerMsg.contains("quota_exceeded")) {
                             errorMessage = "SMS quota exceeded. Please try again later or contact support.";
                             Log.e(TAG, "⚠️ QUOTA EXCEEDED: Firebase SMS quota has been exceeded");
                             Log.e(TAG, "SOLUTION: Wait for quota to reset or upgrade Firebase plan");
-                        } 
+                        }
                         // Check for too many requests errors
-                        else if (lowerMsg.contains("too_many_requests") || 
-                                 lowerMsg.contains("too many") || 
-                                 lowerMsg.contains("rate limit") ||
-                                 lowerMsg.contains("rate_limit")) {
+                        else if (lowerMsg.contains("too_many_requests") ||
+                                lowerMsg.contains("too many") ||
+                                lowerMsg.contains("rate limit") ||
+                                lowerMsg.contains("rate_limit")) {
                             errorMessage = "Too many verification requests. Please wait a few minutes and try again.";
                             Log.e(TAG, "⚠️ TOO MANY REQUESTS: Rate limit exceeded");
                             Log.e(TAG, "SOLUTION: Wait 5-10 minutes before trying again");
-                        } 
+                        }
                         // Check for invalid phone number
-                        else if (lowerMsg.contains("invalid_phone_number") || 
-                                 lowerMsg.contains("invalid phone") ||
-                                 lowerMsg.contains("invalid number")) {
+                        else if (lowerMsg.contains("invalid_phone_number") ||
+                                lowerMsg.contains("invalid phone") ||
+                                lowerMsg.contains("invalid number")) {
                             errorMessage = "Invalid phone number format. Please check and try again.";
                             Log.e(TAG, "⚠️ INVALID PHONE NUMBER: Phone number format is incorrect");
-                        } 
+                        }
                         // Check for session expired
-                        else if (lowerMsg.contains("session_expired") || 
-                                 lowerMsg.contains("session expired")) {
+                        else if (lowerMsg.contains("session_expired") ||
+                                lowerMsg.contains("session expired")) {
                             errorMessage = "Verification session expired. Please try again.";
                             Log.e(TAG, "⚠️ SESSION EXPIRED: Verification session has expired");
-                        } 
+                        }
                         // Check for app not authorized
-                        else if (lowerMsg.contains("app_not_authorized") || 
-                                 lowerMsg.contains("app not authorized")) {
+                        else if (lowerMsg.contains("app_not_authorized") ||
+                                lowerMsg.contains("app not authorized")) {
                             errorMessage = "App not authorized. Please contact support.";
                             Log.e(TAG, "⚠️ APP NOT AUTHORIZED: App needs to be authorized in Firebase Console");
-                        } 
+                        }
                         // Check for missing phone number
-                        else if (lowerMsg.contains("missing_phone_number") || 
-                                 lowerMsg.contains("missing phone")) {
+                        else if (lowerMsg.contains("missing_phone_number") ||
+                                lowerMsg.contains("missing phone")) {
                             errorMessage = "Phone number is required. Please enter a valid phone number.";
                             Log.e(TAG, "⚠️ MISSING PHONE NUMBER: Phone number is missing");
-                        } 
+                        }
                         // Check for captcha errors
                         else if (lowerMsg.contains("captcha") || lowerMsg.contains("recaptcha")) {
                             errorMessage = "CAPTCHA verification failed. This usually means:\n" +
@@ -971,11 +987,11 @@ public class Register2 extends AppCompatActivity {
                             Log.e(TAG, "⚠️ CAPTCHA ERROR: CAPTCHA verification failed");
                             Log.e(TAG, "SOLUTION: Add SHA-1 and SHA-256 fingerprints to Firebase Console");
                             Log.e(TAG, "Get SHA-1: gradlew signingReport (Windows) or ./gradlew signingReport (Mac/Linux)");
-                            
+
                             // Show a more detailed dialog for CAPTCHA errors
                             showCaptchaErrorDialog();
                             return; // Don't show toast, dialog will handle it
-                        } 
+                        }
                         // Generic error
                         else {
                             errorMessage = "Verification failed: " + errorMsg;
@@ -985,10 +1001,10 @@ public class Register2 extends AppCompatActivity {
                         errorMessage = "Verification failed. Please try again.";
                         Log.e(TAG, "⚠️ UNKNOWN ERROR: No error message provided");
                     }
-                    
+
                     Log.e(TAG, "Displaying error to user: " + errorMessage);
                     Log.e(TAG, "═══════════════════════════════════════════════════════════");
-                    
+
                     Toast.makeText(Register2.this, errorMessage, Toast.LENGTH_LONG).show();
                     btnRegister.setEnabled(true);
                     btnRegister.setText("Register");

@@ -77,10 +77,10 @@ public class Dashb_UserManual extends AppCompatActivity {
 
     private void setupManualPager() {
         List<Integer> images = Arrays.asList(
-                R.drawable.manual1,
-                R.drawable.manual2,
-                R.drawable.manual3,
-                R.drawable.manual4
+                R.drawable.usermanual1,
+                R.drawable.usermanual2,
+                R.drawable.usermanual3,
+                R.drawable.usermanual4
         );
 
         UserManualPagerAdapter adapter = new UserManualPagerAdapter(images);

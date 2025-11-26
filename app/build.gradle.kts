@@ -90,6 +90,6 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
 
-    implementation(libs.tensorflow.lite)
-    implementation(libs.tensorflow.lite.support)
+    // ONNX Runtime for model inference
+    implementation(libs.onnxruntime.android)
 }

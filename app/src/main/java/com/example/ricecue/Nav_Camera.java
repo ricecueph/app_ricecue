@@ -5,7 +5,6 @@ import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.AssetFileDescriptor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
@@ -42,10 +41,11 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 
-import org.tensorflow.lite.DataType;
-import org.tensorflow.lite.Interpreter;
-import org.tensorflow.lite.support.image.TensorImage;
-import org.tensorflow.lite.support.tensorbuffer.TensorBuffer;
+import ai.onnxruntime.OnnxTensor;
+import ai.onnxruntime.OrtEnvironment;
+import ai.onnxruntime.OrtSession;
+import ai.onnxruntime.OrtSession.SessionOptions;
+import ai.onnxruntime.OrtSession.SessionOptions.OptLevel;
 
 import com.example.ricecue.utils.ImageCache;
 import com.example.ricecue.utils.LocationCache;
@@ -62,15 +62,17 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.nio.MappedByteBuffer;
-import java.nio.channels.FileChannel;
+import java.nio.FloatBuffer;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class Nav_Camera extends AppCompatActivity {
 
@@ -85,10 +87,11 @@ public class Nav_Camera extends AppCompatActivity {
     private Camera camera;
     private boolean isFlashOn = false;
 
-    // --- TFLite Model ---
-    private Interpreter tflite;
+    // --- ONNX Model ---
+    private OrtEnvironment ortEnvironment;
+    private OrtSession ortSession;
     private List<String> labels;
-    private int imageSize = 224;
+    private int imageSize = 380;
 
     // Store the current bitmap for later use
     private Bitmap currentBitmap;
@@ -103,6 +106,9 @@ public class Nav_Camera extends AppCompatActivity {
     private FirebaseFirestore db;
     private SharedPreferences sharedPreferences;
     private int numberOfFields = 3; // Default to 3 if not found
+
+    // Executor for running ONNX inference on background thread
+    private ExecutorService inferenceExecutor;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -140,10 +146,10 @@ public class Nav_Camera extends AppCompatActivity {
         setupGalleryLauncher();
 
         try {
-            tflite = new Interpreter(loadModelFile());
+            loadOnnxModel();
             labels = loadLabels();
         } catch (IOException e) {
-            Log.e(TAG, "Error loading TFLite model or labels.", e);
+            Log.e(TAG, "Error loading ONNX model or labels.", e);
             Toast.makeText(this, "Could not load model. Check file names and location.", Toast.LENGTH_LONG).show();
             finish();
             return;
@@ -162,6 +168,9 @@ public class Nav_Camera extends AppCompatActivity {
 
         // Load user's number of fields
         loadUserFieldsCount();
+
+        // Initialize executor for background inference
+        inferenceExecutor = Executors.newSingleThreadExecutor();
 
         // 🆕 Request location permission for disease tracking
         requestLocationPermissionIfNeeded();
@@ -260,51 +269,241 @@ public class Nav_Camera extends AppCompatActivity {
         galleryLauncher.launch(galleryIntent);
     }
 
-    // --- Image Analysis using the TFLite Support Library ---
+    // --- Image Analysis using ONNX Runtime ---
+    // --- Image Analysis using ONNX Runtime ---
+    // --- Image Analysis using ONNX Runtime ---
     private void analyzeImage(Bitmap bitmap) {
-        if (tflite == null || bitmap == null) {
+        if (ortSession == null || bitmap == null) {
             Toast.makeText(this, "Model or image not ready.", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        try {
-            Log.d(TAG, "════════════════════════════════");
-            Log.d(TAG, "📸 analyzeImage() CALLED");
-            Log.d(TAG, "New bitmap received: " + bitmap.getWidth() + "x" + bitmap.getHeight());
-            Log.d(TAG, "Byte count: " + bitmap.getByteCount());
+        // ✅ CRITICAL FIX: Clear old bitmap from cache before storing new one
+        ImageCache.clearCurrentScan();
+        Log.d(TAG, "Cleared previous image from cache");
 
-            // ✅ CRITICAL FIX: Clear old bitmap from cache before storing new one
-            ImageCache.clearCurrentScan();
-            Log.d(TAG, "Cleared previous image from cache");
+        // Store the original bitmap for later use (Firebase upload)
+        currentBitmap = bitmap;
+        Log.d(TAG, "✅ currentBitmap updated with new bitmap");
 
-            // Store the original bitmap for later use (Firebase upload)
-            currentBitmap = bitmap;
-            Log.d(TAG, "✅ currentBitmap updated with new bitmap");
-            Log.d(TAG, "════════════════════════════════");
-
-            // Step 1: Resize the image to the model's expected input size.
-            Bitmap resizedBitmap = Bitmap.createScaledBitmap(bitmap, imageSize, imageSize, true);
-
-            // Step 2: Create a TensorImage object from the bitmap.
-            TensorImage tensorImage = new TensorImage(DataType.FLOAT32);
-            tensorImage.load(resizedBitmap);
-
-            // Step 3: Create a buffer for the model's output.
-            int[] outputShape = tflite.getOutputTensor(0).shape(); // e.g., [1, 16]
-            DataType outputType = tflite.getOutputTensor(0).dataType();
-            TensorBuffer outputBuffer = TensorBuffer.createFixedSize(outputShape, outputType);
-
-            // Step 4: Run the model.
-            tflite.run(tensorImage.getBuffer(), outputBuffer.getBuffer().rewind());
-
-            // Step 5: Get the results.
-            float[] scores = outputBuffer.getFloatArray();
-            processResult(scores);
-
-        } catch (Exception e) {
-            Log.e(TAG, "Error running model inference.", e);
-            Toast.makeText(this, "Error during analysis: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        // ✅ CRITICAL FIX: Run inference on background thread to prevent ANR
+        if (inferenceExecutor == null || inferenceExecutor.isShutdown()) {
+            inferenceExecutor = Executors.newSingleThreadExecutor();
         }
+
+        // ✅ FIX: Create final variable for lambda (must be effectively final)
+        final Bitmap originalBitmap = bitmap;
+
+        inferenceExecutor.execute(() -> {
+            Bitmap resizedBitmap = null;
+            OnnxTensor inputTensor = null;
+            OnnxTensor outputTensor = null;
+            OrtSession.Result output = null;
+            Bitmap processingBitmap = null; // Use separate variable for processing
+
+            try {
+                Log.d(TAG, "════════════════════════════════");
+                Log.d(TAG, "📸 analyzeImage() CALLED (ONNX)");
+                Log.d(TAG, "New bitmap received: " + originalBitmap.getWidth() + "x" + originalBitmap.getHeight());
+                Log.d(TAG, "Byte count: " + originalBitmap.getByteCount());
+                Log.d(TAG, "════════════════════════════════");
+
+                // ✅ CRITICAL FIX: Ensure bitmap is RGB format (matches sample code)
+                if (originalBitmap.getConfig() != Bitmap.Config.ARGB_8888) {
+                    Log.d(TAG, "Converting bitmap to ARGB_8888 format (RGB)");
+                    processingBitmap = originalBitmap.copy(Bitmap.Config.ARGB_8888, false);
+                    // Only recycle if it's not the stored currentBitmap
+                    if (originalBitmap != currentBitmap) {
+                        originalBitmap.recycle();
+                    }
+                } else {
+                    processingBitmap = originalBitmap;
+                }
+                Log.d(TAG, "✅ Bitmap format: " + processingBitmap.getConfig() + " (RGB ready)");
+
+                // Step 1: Resize the image to the model's expected input size.
+                resizedBitmap = Bitmap.createScaledBitmap(processingBitmap, imageSize, imageSize, true);
+                Log.d(TAG, "Resized bitmap: " + resizedBitmap.getWidth() + "x" + resizedBitmap.getHeight());
+
+                // Step 2: Convert bitmap to float array with EfficientNet preprocessing
+                float[] inputBuffer = bitmapToFloatArray(resizedBitmap);
+                Log.d(TAG, "Input buffer size: " + inputBuffer.length + " (expected: " + (imageSize * imageSize * 3) + ")");
+
+                // Step 3: Get input tensor name from model
+                String inputName = ortSession.getInputNames().iterator().next();
+                Log.d(TAG, "Input tensor name: " + inputName);
+
+                // Step 4: Use fixed input shape [1, 380, 380, 3] for NHWC format
+                // This matches the model's expected input format (EfficientNetB4 uses 380x380)
+                long[] inputShape = new long[]{1, imageSize, imageSize, 3}; // NHWC: [batch, height, width, channels]
+                Log.d(TAG, "Using input shape: " + java.util.Arrays.toString(inputShape));
+
+                // Step 5: Convert float array to FloatBuffer (required by ONNX Runtime)
+                FloatBuffer floatBuffer = FloatBuffer.wrap(inputBuffer);
+
+                // Step 6: Create ONNX tensor
+                inputTensor = OnnxTensor.createTensor(ortEnvironment, floatBuffer, inputShape);
+                Log.d(TAG, "✅ Input tensor created");
+
+                // Step 7: Run inference (now on background thread - prevents ANR)
+                long startTime = System.currentTimeMillis();
+                output = ortSession.run(Collections.singletonMap(inputName, inputTensor));
+                long inferenceTime = System.currentTimeMillis() - startTime;
+                Log.d(TAG, "✅ Inference completed in " + inferenceTime + "ms");
+
+                // Step 8: Extract results
+                outputTensor = (OnnxTensor) output.get(0);
+
+                // ✅ CRITICAL: Handle output tensor shape - might be [1, 6] or [6]
+                long[] outputShape = outputTensor.getInfo().getShape();
+                Log.d(TAG, "Output tensor shape: " + java.util.Arrays.toString(outputShape));
+
+                FloatBuffer outputFloatBuffer = outputTensor.getFloatBuffer();
+                float[] scores = new float[(int) outputTensor.getInfo().getShape()[outputShape.length - 1]];
+                outputFloatBuffer.get(scores);
+
+                // ✅ CRITICAL: Verify output matches expected 6 classes
+                int expectedClasses = 6; // Your model has 6 classes
+                int actualOutputSize = scores.length;
+
+                Log.d(TAG, "Output scores length: " + actualOutputSize);
+                Log.d(TAG, "Expected classes: " + expectedClasses);
+                Log.d(TAG, "Labels count: " + labels.size());
+
+                // Verify output array length matches expected classes
+                if (actualOutputSize == expectedClasses) {
+                    Log.d(TAG, "✅ Output size matches expected 6 classes");
+                } else {
+                    Log.w(TAG, "⚠️ Output size: " + actualOutputSize + ", Expected: " + expectedClasses);
+                    Log.w(TAG, "⚠️ This may cause issues - verify model conversion");
+                }
+
+                // Verify labels count matches
+                if (labels.size() != expectedClasses) {
+                    Log.w(TAG, "⚠️ Labels count (" + labels.size() + ") doesn't match expected classes (" + expectedClasses + ")");
+                }
+
+                // Log all scores for debugging
+                Log.d(TAG, "════════════════════════════════");
+                Log.d(TAG, "All class scores:");
+                for (int i = 0; i < Math.min(scores.length, labels.size()); i++) {
+                    String labelName = i < labels.size() ? labels.get(i) : "Unknown";
+                    Log.d(TAG, "  [" + i + "] " + labelName + ": " + scores[i] + " (" + (scores[i] * 100) + "%)");
+                }
+                Log.d(TAG, "════════════════════════════════");
+
+                // Find max score
+                float maxScore = scores[0];
+                int maxIndex = 0;
+                for (int i = 1; i < Math.min(scores.length, labels.size()); i++) {
+                    if (scores[i] > maxScore) {
+                        maxScore = scores[i];
+                        maxIndex = i;
+                    }
+                }
+                Log.d(TAG, "✅ Predicted class: [" + maxIndex + "] " + labels.get(maxIndex) + " (confidence: " + (maxScore * 100) + "%)");
+
+                // Step 9: Process results on UI thread
+                float[] finalScores = scores.clone(); // Clone array for UI thread
+                runOnUiThread(() -> processResult(finalScores));
+
+                Log.d(TAG, "✅ Resources cleaned up");
+
+            } catch (Exception e) {
+                Log.e(TAG, "❌ Error running ONNX model inference.", e);
+                e.printStackTrace();
+                runOnUiThread(() -> {
+                    Toast.makeText(Nav_Camera.this, "Error during analysis: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
+            } finally {
+                // ✅ CRITICAL FIX: Always clean up resources, even if exception occurs
+                try {
+                    if (inputTensor != null) {
+                        inputTensor.close();
+                    }
+                    if (outputTensor != null) {
+                        outputTensor.close();
+                    }
+                    if (output != null) {
+                        output.close();
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Error cleaning up ONNX resources", e);
+                }
+
+                // ✅ CRITICAL FIX: Recycle resized bitmap to free memory
+                if (resizedBitmap != null && !resizedBitmap.isRecycled()) {
+                    resizedBitmap.recycle();
+                    Log.d(TAG, "✅ Resized bitmap recycled");
+                }
+
+                // ✅ FIX: Recycle processingBitmap if it was created (copied)
+                if (processingBitmap != null && processingBitmap != originalBitmap && !processingBitmap.isRecycled()) {
+                    processingBitmap.recycle();
+                    Log.d(TAG, "✅ Processing bitmap recycled");
+                }
+            }
+        });
+    }
+
+    /**
+     * Convert Bitmap to float array normalized to [0, 1]
+     * Matches TFLite TensorImage.load() behavior exactly
+     * Format: NHWC [batch, height, width, channels] = [1, 380, 380, 3]
+     */
+    /**
+     * Convert Bitmap to float array with RAW pixel values [0, 255]
+     * CRITICAL: The ONNX model already contains preprocess_input layer inside it!
+     * Therefore, we must send RAW pixel values [0, 255], NOT preprocessed values.
+     *
+     * The model expects:
+     * - Raw pixel values: [0.0, 255.0] (NOT normalized, NOT scaled)
+     * - RGB channel order
+     * - NHWC format: [batch, height, width, channels]
+     */
+    private float[] bitmapToFloatArray(Bitmap bitmap) {
+        int width = bitmap.getWidth();
+        int height = bitmap.getHeight();
+        int pixelsCount = width * height;
+        float[] floatArray = new float[pixelsCount * 3]; // RGB = 3 channels
+
+        int[] pixels = new int[pixelsCount];
+        bitmap.getPixels(pixels, 0, width, 0, 0, width, height);
+
+        // Convert to float array in NHWC format with RAW pixel values
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int pixel = pixels[y * width + x];
+
+                // Extract RGB values (0-255 range) - keep as RAW values, NO preprocessing!
+                // The ONNX model has preprocess_input layer built-in, so it expects [0, 255]
+                float r = ((pixel >> 16) & 0xFF);
+                float g = ((pixel >> 8) & 0xFF);
+                float b = (pixel & 0xFF);
+
+                // ✅ CRITICAL: NO preprocessing! Send raw pixel values [0, 255]
+                // The model's preprocess_input layer will handle normalization
+
+                // Store in RGB order, NHWC format: [batch, height, width, channel]
+                int index = (y * width + x) * 3;
+                floatArray[index] = r;     // R (first channel)
+                floatArray[index + 1] = g; // G (second channel)
+                floatArray[index + 2] = b; // B (third channel)
+            }
+        }
+
+        // Log sample values from different parts of the image
+        int sampleIndex1 = 0; // First pixel
+        int sampleIndex2 = (height / 2 * width + width / 2) * 3; // Center pixel
+        Log.d(TAG, "✅ Raw pixel values sent to model (NO preprocessing - model has preprocess_input layer)");
+        Log.d(TAG, "Expected range: [0.0, 255.0] (raw pixel values)");
+        Log.d(TAG, "Sample pixel [0,0]: R=" + floatArray[sampleIndex1] +
+                ", G=" + floatArray[sampleIndex1 + 1] + ", B=" + floatArray[sampleIndex1 + 2]);
+        Log.d(TAG, "Sample pixel [center]: R=" + floatArray[sampleIndex2] +
+                ", G=" + floatArray[sampleIndex2 + 1] + ", B=" + floatArray[sampleIndex2 + 2]);
+        Log.d(TAG, "Channel order: RGB");
+
+        return floatArray;
     }
 
     // This method correctly parses the results and remains the same.
@@ -321,22 +520,64 @@ public class Nav_Camera extends AppCompatActivity {
         String diseaseName;
         String severity;
 
-        if (predictedLabel.equalsIgnoreCase("Healthy")) {
+        // ✅ Check for healthy (handle both "Healthy" and "healthy_updated")
+        if (predictedLabel.equalsIgnoreCase("Healthy") ||
+                predictedLabel.equalsIgnoreCase("healthy_updated")) {
             diseaseName = "Healthy";
             severity = null;
         } else {
-            int lastSpaceIndex = predictedLabel.lastIndexOf(' ');
-            if (lastSpaceIndex == -1) {
-                diseaseName = predictedLabel;
-                severity = "Undefined";
-            } else {
-                diseaseName = predictedLabel.substring(0, lastSpaceIndex);
-                severity = predictedLabel.substring(lastSpaceIndex + 1);
-            }
+            // ✅ Labels don't have severity, so disease name is the full label
+            diseaseName = predictedLabel;
+            severity = null; // Severity will be calculated from damage percentage
         }
+
+        // ✅ Format disease name from underscore format to proper display format
+        diseaseName = formatDiseaseNameForDisplay(diseaseName);
 
         // Show popup dialog instead of launching new activity
         showResultsPopup(diseaseName, accuracy, severity);
+    }
+
+    /**
+     * Format disease name from label format (with underscores) to display format
+     * Examples:
+     * - bacterial_leaf_blight → Bacterial Leaf Blight
+     * - brown_spot → Brown Spot
+     * - sheath_blight → Sheath Blight
+     * - rice_blast → Rice Blast
+     * - tungro → Tungro
+     */
+    private String formatDiseaseNameForDisplay(String diseaseName) {
+        if (diseaseName == null) return "Unknown";
+
+        // Handle healthy cases
+        if (diseaseName.equalsIgnoreCase("Healthy") ||
+                diseaseName.equalsIgnoreCase("healthy_updated")) {
+            return "Healthy";
+        }
+
+        // Replace underscores with spaces and capitalize words
+        String[] words = diseaseName.split("_");
+        StringBuilder formatted = new StringBuilder();
+
+        for (int i = 0; i < words.length; i++) {
+            if (words[i].trim().isEmpty()) continue;
+
+            if (formatted.length() > 0) {
+                formatted.append(" ");
+            }
+
+            // Capitalize first letter, lowercase the rest
+            String word = words[i].trim();
+            if (word.length() > 0) {
+                formatted.append(word.substring(0, 1).toUpperCase());
+                if (word.length() > 1) {
+                    formatted.append(word.substring(1).toLowerCase());
+                }
+            }
+        }
+
+        return formatted.toString();
     }
 
     // Calculate severity based on damage percentage
@@ -348,6 +589,35 @@ public class Nav_Camera extends AppCompatActivity {
         } else {
             return "severe";
         }
+    }
+
+    /**
+     * Update severity TextView display based on damage percentage
+     */
+    private void updateSeverityFromDamage(TextView tvSeverity, int damagePercentage) {
+        if (tvSeverity == null) return;
+
+        String calculatedSeverity = calculateSeverityFromDamage(damagePercentage);
+        String severityLower = calculatedSeverity.toLowerCase();
+
+        // Update severity text
+        tvSeverity.setText(severityLower);
+
+        // Style severity badge based on calculated level
+        int backgroundRes = R.drawable.bg_moderate;
+        int textColor = Color.parseColor("#F49A47");
+        if (severityLower.contains("mild")) {
+            backgroundRes = R.drawable.bg_mild;
+            textColor = Color.parseColor("#136232");
+        } else if (severityLower.contains("moderate")) {
+            backgroundRes = R.drawable.bg_moderate;
+            textColor = Color.parseColor("#F49A47");
+        } else if (severityLower.contains("severe")) {
+            backgroundRes = R.drawable.bg_severe;
+            textColor = Color.parseColor("#B00020");
+        }
+        tvSeverity.setBackgroundResource(backgroundRes);
+        tvSeverity.setTextColor(textColor);
     }
 
     // Show results as popup dialog
@@ -384,8 +654,15 @@ public class Nav_Camera extends AppCompatActivity {
         tvDiseaseName.setText(diseaseName);
         // REMOVED: Accuracy display code
 
-        if (severity == null) { // Healthy Case
-            layoutSeverity.setVisibility(View.GONE);
+        // ✅ Hide severity layout - severity is calculated from damage percentage only
+        layoutSeverity.setVisibility(View.GONE);
+
+        // ✅ Check if Healthy by disease name, not by severity (since severity is null for diseases)
+        boolean isHealthy = diseaseName != null &&
+                (diseaseName.equalsIgnoreCase("Healthy") ||
+                        diseaseName.equalsIgnoreCase("healthy_updated"));
+
+        if (isHealthy) { // Healthy Case
             labelDamage.setVisibility(View.GONE);
             seekbarDamage.setVisibility(View.GONE);
             if (tvMinLabel != null) {
@@ -395,25 +672,15 @@ public class Nav_Camera extends AppCompatActivity {
                 tvMaxLabel.setVisibility(View.GONE);
             }
         } else { // Disease Case
-            // Normalize and display severity
-            String severityLower = severity.toLowerCase();
-            tvSeverity.setText(severityLower);
-
-            // Style severity badge based on level
-            int backgroundRes = R.drawable.bg_moderate;
-            int textColor = Color.parseColor("#F49A47");
-            if (severityLower.contains("mild")) {
-                backgroundRes = R.drawable.bg_mild;
-                textColor = Color.parseColor("#136232");
-            } else if (severityLower.contains("moderate")) {
-                backgroundRes = R.drawable.bg_moderate;
-                textColor = Color.parseColor("#F49A47");
-            } else if (severityLower.contains("severe")) {
-                backgroundRes = R.drawable.bg_severe;
-                textColor = Color.parseColor("#B00020");
+            // ✅ Show damage-related views for disease cases
+            labelDamage.setVisibility(View.VISIBLE);
+            seekbarDamage.setVisibility(View.VISIBLE);
+            if (tvMinLabel != null) {
+                tvMinLabel.setVisibility(View.VISIBLE);
             }
-            tvSeverity.setBackgroundResource(backgroundRes);
-            tvSeverity.setTextColor(textColor);
+            if (tvMaxLabel != null) {
+                tvMaxLabel.setVisibility(View.VISIBLE);
+            }
 
             // Setup SeekBar for damage percentage
             seekbarDamage.setProgress(20); // Default to 20%
@@ -423,12 +690,24 @@ public class Nav_Camera extends AppCompatActivity {
                 tvMinLabel.setText("20%");
             }
 
-            // SeekBar listener - Update the percentage display dynamically
+            // ✅ Helper method to update severity display based on damage percentage
+            final TextView finalTvSeverity = tvSeverity;
+
+            // ✅ Set initial severity based on default 20% damage
+            updateSeverityFromDamage(finalTvSeverity, 20);
+
+            // ✅ SeekBar listener - Update both percentage AND severity display dynamically
             seekbarDamage.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override
                 public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    // Update percentage display
                     if (tvMinLabel != null) {
                         tvMinLabel.setText(progress + "%");
+                    }
+
+                    // ✅ Update severity badge based on damage percentage
+                    if (fromUser) {
+                        updateSeverityFromDamage(finalTvSeverity, progress);
                     }
                 }
 
@@ -436,7 +715,11 @@ public class Nav_Camera extends AppCompatActivity {
                 public void onStartTrackingTouch(SeekBar seekBar) {}
 
                 @Override
-                public void onStopTrackingTouch(SeekBar seekBar) {}
+                public void onStopTrackingTouch(SeekBar seekBar) {
+                    // ✅ Update severity when user releases the SeekBar
+                    int progress = seekBar.getProgress();
+                    updateSeverityFromDamage(finalTvSeverity, progress);
+                }
             });
         }
 
@@ -716,16 +999,56 @@ public class Nav_Camera extends AppCompatActivity {
     }
 
     // --- Helper methods for loading model and permissions ---
-    private MappedByteBuffer loadModelFile() throws IOException {
-        AssetFileDescriptor fileDescriptor = this.getAssets().openFd("rice_disease_resnet50_fp16.tflite");
-        FileInputStream inputStream = new FileInputStream(fileDescriptor.getFileDescriptor());
-        FileChannel fileChannel = inputStream.getChannel();
-        return fileChannel.map(FileChannel.MapMode.READ_ONLY, fileDescriptor.getStartOffset(), fileDescriptor.getDeclaredLength());
+    private void loadOnnxModel() throws IOException {
+        try {
+            ortEnvironment = OrtEnvironment.getEnvironment();
+            SessionOptions sessionOptions = new SessionOptions();
+
+            // Set optimization level for better performance
+            sessionOptions.setOptimizationLevel(OptLevel.ALL_OPT);
+
+            Log.d(TAG, "Loading ONNX model from assets...");
+
+            // Load model from assets
+            InputStream modelInputStream = this.getAssets().open("efficientnetb4_rice_fourth20251124_121625.onnx");
+            byte[] modelBytes = new byte[modelInputStream.available()];
+            int bytesRead = modelInputStream.read(modelBytes);
+            modelInputStream.close();
+
+            if (bytesRead != modelBytes.length) {
+                throw new IOException("Failed to read complete model file");
+            }
+
+            Log.d(TAG, "Model file size: " + (modelBytes.length / 1024) + " KB");
+
+            // Create ONNX session
+            ortSession = ortEnvironment.createSession(modelBytes, sessionOptions);
+
+            // Log model info
+            Log.d(TAG, "✅ ONNX model loaded successfully");
+            Log.d(TAG, "Input names: " + ortSession.getInputNames());
+            Log.d(TAG, "Output names: " + ortSession.getOutputNames());
+
+            // Log input/output tensor names
+            String inputName = ortSession.getInputNames().iterator().next();
+            String outputName = ortSession.getOutputNames().iterator().next();
+            Log.d(TAG, "Input tensor name: " + inputName);
+            Log.d(TAG, "Output tensor name: " + outputName);
+            Log.d(TAG, "Expected input shape: [1, 380, 380, 3] (NHWC format)");
+            Log.d(TAG, "Expected output shape: [1, 6] or [6] (6 classes)");
+
+        } catch (IOException e) {
+            Log.e(TAG, "❌ Error loading ONNX model file", e);
+            throw e;
+        } catch (Exception e) {
+            Log.e(TAG, "❌ Error creating ONNX session", e);
+            throw new IOException("Failed to create ONNX session: " + e.getMessage(), e);
+        }
     }
 
     private List<String> loadLabels() throws IOException {
         List<String> labelList = new ArrayList<>();
-        BufferedReader reader = new BufferedReader(new InputStreamReader(this.getAssets().open("labels_resnet50.txt")));
+        BufferedReader reader = new BufferedReader(new InputStreamReader(this.getAssets().open("labels_onnxfirst.txt")));
         String line;
         while ((line = reader.readLine()) != null) {
             if (!line.trim().isEmpty()) { // Robustness check from your code
@@ -1198,12 +1521,43 @@ public class Nav_Camera extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (tflite != null) {
-            tflite.close();
+
+        // ✅ CRITICAL FIX: Shutdown executor to prevent memory leaks
+        if (inferenceExecutor != null && !inferenceExecutor.isShutdown()) {
+            inferenceExecutor.shutdown();
+            try {
+                if (!inferenceExecutor.awaitTermination(2, java.util.concurrent.TimeUnit.SECONDS)) {
+                    inferenceExecutor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                inferenceExecutor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }
+
+        if (ortSession != null) {
+            try {
+                ortSession.close();
+            } catch (Exception e) {
+                Log.e(TAG, "Error closing ONNX session", e);
+            }
+        }
+        if (ortEnvironment != null) {
+            try {
+                ortEnvironment.close();
+            } catch (Exception e) {
+                Log.e(TAG, "Error closing ONNX environment", e);
+            }
         }
         // Clean up location manager
         if (locationManager != null) {
             locationManager.stopLocationUpdates();
+        }
+
+        // ✅ CRITICAL FIX: Recycle bitmap if still in memory
+        if (currentBitmap != null && !currentBitmap.isRecycled()) {
+            currentBitmap.recycle();
+            currentBitmap = null;
         }
     }
 }

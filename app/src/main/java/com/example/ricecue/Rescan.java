@@ -17,10 +17,6 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 
 import android.provider.Settings;
 
@@ -62,29 +58,8 @@ public class Rescan extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-//        EdgeToEdge.enable(this);
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_rescan);
-
-        android.view.Window window = getWindow();
-        window.setStatusBarColor(android.graphics.Color.parseColor("#F9FBFB"));
-        WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(window, window.getDecorView());
-        controller.setAppearanceLightStatusBars(true);
-
-        View mainView = findViewById(R.id.main);
-        ViewCompat.setOnApplyWindowInsetsListener(mainView, (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-
-            // Apply system bars padding (status bar, navigation bar)
-            v.setPadding(
-                    systemBars.left,
-                    systemBars.top,
-                    systemBars.right,
-                    Math.max(systemBars.bottom, ime.bottom)
-            );
-
-            return WindowInsetsCompat.CONSUMED;
-        });
 
         Log.e("Rescan", "════════════════════════════════");
         Log.e("Rescan", "🔵 onCreate() called - ACTIVITY CREATED");
@@ -410,6 +385,18 @@ public class Rescan extends AppCompatActivity {
             if (hasRescanned) {
                 String rescannedDisease = prefs.getString("rescan_disease_" + treatmentIndex, null);
                 if (rescannedDisease != null && !rescannedDisease.isEmpty()) {
+                    // ✅ CRITICAL: Validate that saved rescan disease matches original
+                    if (originalDisease != null && !originalDisease.isEmpty()) {
+                        if (!isSameDisease(originalDisease, rescannedDisease)) {
+                            Log.w("Rescan", "⚠️ Found mismatched rescan data - clearing it");
+                            Log.w("Rescan", "  Original: " + originalDisease);
+                            Log.w("Rescan", "  Saved rescan: " + rescannedDisease);
+                            // Clear the mismatched data
+                            clearRescanData();
+                            // Return original disease instead
+                            return originalDisease;
+                        }
+                    }
                     return rescannedDisease;
                 }
             }
@@ -422,7 +409,19 @@ public class Rescan extends AppCompatActivity {
         if (prefs != null && treatmentIndex != -1) {
             boolean hasRescanned = prefs.getBoolean("has_rescanned_" + treatmentIndex, false);
             if (hasRescanned) {
+                String rescannedDisease = prefs.getString("rescan_disease_" + treatmentIndex, null);
                 String rescannedSeverity = prefs.getString("rescan_severity_" + treatmentIndex, null);
+
+                // ✅ CRITICAL: Validate that saved rescan disease matches original
+                if (rescannedDisease != null && !rescannedDisease.isEmpty() &&
+                        originalDisease != null && !originalDisease.isEmpty()) {
+                    if (!isSameDisease(originalDisease, rescannedDisease)) {
+                        Log.w("Rescan", "⚠️ Found mismatched rescan severity data - will use original");
+                        // Don't clear here, getCurrentDisease() will handle it
+                        return originalSeverity;
+                    }
+                }
+
                 if (rescannedSeverity != null && !rescannedSeverity.isEmpty()) {
                     return rescannedSeverity;
                 }
@@ -457,6 +456,39 @@ public class Rescan extends AppCompatActivity {
                 handleHealthyRescanResult(newDisease, newAccuracy, damagePercentage);
                 return; // Don't continue with normal disease comparison
             }
+
+            // ✅ NOTE: Disease validation is now done in Btn_Rescan before navigation
+            // If we reach here, the disease should already be validated
+            // But add a safety check just in case
+            if (originalDisease == null || originalDisease.isEmpty()) {
+                Log.e("Rescan", "❌ Original disease is null or empty - cannot process rescan");
+                Toast.makeText(this, "Error: Original disease information is missing", Toast.LENGTH_LONG).show();
+                // Clear intent to prevent re-processing
+                getIntent().putExtra("isRescan", false);
+                return;
+            }
+
+            // ✅ Safety check: If somehow mismatched data got through, block it
+            if (!isSameDisease(originalDisease, newDisease)) {
+                Log.w("Rescan", "⚠️ Safety check: Disease mismatch detected in Rescan activity!");
+                Log.w("Rescan", "  Original: " + originalDisease);
+                Log.w("Rescan", "  New: " + newDisease);
+
+                // Clear any existing rescan data
+                clearRescanData();
+
+                // Clear intent extras to prevent re-processing
+                getIntent().putExtra("isRescan", false);
+                getIntent().removeExtra("rescanDiseaseName");
+                getIntent().removeExtra("rescanSeverity");
+                getIntent().removeExtra("rescanAccuracy");
+                getIntent().removeExtra("rescanDamagePercentage");
+
+                Toast.makeText(this, "Different disease detected. Please scan the same disease (" + originalDisease + ").", Toast.LENGTH_LONG).show();
+                return; // Don't save or process the rescan
+            }
+
+            Log.d("Rescan", "✅ Disease validation passed - rescan disease matches original");
 
             // Save rescan data to SharedPreferences
             if (treatmentIndex != -1) {
@@ -586,6 +618,23 @@ public class Rescan extends AppCompatActivity {
                         return;
                     }
 
+                    // ✅ CRITICAL: Validate that rescan disease matches original disease
+                    if (originalDisease != null && !originalDisease.isEmpty() &&
+                            latestRescan.newDisease != null && !latestRescan.newDisease.isEmpty()) {
+                        if (!isSameDisease(originalDisease, latestRescan.newDisease)) {
+                            Log.w("Rescan", "⚠️ Database rescan data has mismatched disease!");
+                            Log.w("Rescan", "  Original: " + originalDisease);
+                            Log.w("Rescan", "  Database rescan: " + latestRescan.newDisease);
+                            // Clear the mismatched data
+                            clearRescanData();
+                            // Don't display the comparison - show original data only
+                            runOnUiThread(() -> {
+                                refreshUIAfterMismatch();
+                            });
+                            return;
+                        }
+                    }
+
                     // ✅ Use the RescanRecord's comparison data (correct for multiple rescans)
                     handleDiseaseComparisonWithoutReset(
                             latestRescan.originalDisease,
@@ -595,8 +644,25 @@ public class Rescan extends AppCompatActivity {
                     );
                 } else {
                     Log.e("Rescan", "❌ No rescan found in database, falling back to SharedPreferences");
-                    // Fallback to old method
+                    // Fallback to old method - but validate the data
                     String rescannedDisease = prefs.getString("rescan_disease_" + treatmentIndex, null);
+
+                    // ✅ CRITICAL: Validate SharedPreferences rescan data
+                    if (rescannedDisease != null && !rescannedDisease.isEmpty() &&
+                            originalDisease != null && !originalDisease.isEmpty()) {
+                        if (!isSameDisease(originalDisease, rescannedDisease)) {
+                            Log.w("Rescan", "⚠️ SharedPreferences rescan data has mismatched disease!");
+                            Log.w("Rescan", "  Original: " + originalDisease);
+                            Log.w("Rescan", "  SharedPrefs rescan: " + rescannedDisease);
+                            // Clear the mismatched data
+                            clearRescanData();
+                            // Don't display the comparison - show original data only
+                            runOnUiThread(() -> {
+                                refreshUIAfterMismatch();
+                            });
+                            return;
+                        }
+                    }
                     String rescannedSeverity = prefs.getString("rescan_severity_" + treatmentIndex, null);
 
                     if (rescannedDisease != null) {
@@ -605,6 +671,22 @@ public class Rescan extends AppCompatActivity {
                             Log.d("Rescan", "🎉 Restoring HEALTHY rescan state from SharedPreferences");
                             restoreHealthyRescanState();
                             return;
+                        }
+
+                        // ✅ CRITICAL: Validate that rescan disease matches original disease
+                        if (originalDisease != null && !originalDisease.isEmpty()) {
+                            if (!isSameDisease(originalDisease, rescannedDisease)) {
+                                Log.w("Rescan", "⚠️ SharedPreferences fallback rescan data has mismatched disease!");
+                                Log.w("Rescan", "  Original: " + originalDisease);
+                                Log.w("Rescan", "  SharedPrefs rescan: " + rescannedDisease);
+                                // Clear the mismatched data
+                                clearRescanData();
+                                // Don't display the comparison - show original data only
+                                runOnUiThread(() -> {
+                                    refreshUIAfterMismatch();
+                                });
+                                return;
+                            }
                         }
 
                         if (rescannedSeverity != null) {
@@ -723,6 +805,144 @@ public class Rescan extends AppCompatActivity {
             // Load treatments for the NEW disease (but keep checkbox states)
             loadDiseaseSpecificTreatments();
         });
+    }
+
+    /**
+     * Normalize disease name for comparison (handles variations in formatting)
+     */
+    private String normalizeDiseaseNameForComparison(String diseaseName) {
+        if (diseaseName == null || diseaseName.isEmpty()) {
+            return "";
+        }
+
+        String normalized = diseaseName.toLowerCase().trim().replaceAll("\\s+", " ");
+
+        // Map common variations to standard names
+        if (normalized.contains("bacterial") && normalized.contains("blight")) {
+            return "bacterial leaf blight";
+        } else if (normalized.contains("brown") && normalized.contains("spot")) {
+            return "brown spot";
+        } else if ((normalized.contains("rice") || normalized.contains("leaf")) && normalized.contains("blast")) {
+            return "rice blast";
+        } else if (normalized.contains("sheath") && normalized.contains("blight")) {
+            return "sheath blight";
+        } else if (normalized.contains("tungro")) {
+            return "tungro";
+        } else if (normalized.contains("healthy")) {
+            return "healthy";
+        }
+
+        return normalized;
+    }
+
+    /**
+     * Check if two disease names refer to the same disease
+     */
+    private boolean isSameDisease(String disease1, String disease2) {
+        if (disease1 == null || disease2 == null) {
+            return false;
+        }
+
+        // Always allow Healthy
+        if ("Healthy".equalsIgnoreCase(disease1) || "Healthy".equalsIgnoreCase(disease2)) {
+            return "Healthy".equalsIgnoreCase(disease1) && "Healthy".equalsIgnoreCase(disease2);
+        }
+
+        String normalized1 = normalizeDiseaseNameForComparison(disease1);
+        String normalized2 = normalizeDiseaseNameForComparison(disease2);
+
+        boolean isSame = normalized1.equals(normalized2);
+        Log.d("Rescan", "Disease comparison: '" + disease1 + "' vs '" + disease2 + "' → " +
+                "normalized: '" + normalized1 + "' vs '" + normalized2 + "' → " + isSame);
+
+        return isSame;
+    }
+
+    /**
+     * Clear all rescan data from SharedPreferences
+     */
+    private void clearRescanData() {
+        if (treatmentIndex != -1 && prefs != null) {
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.remove("rescan_disease_" + treatmentIndex);
+            editor.remove("rescan_severity_" + treatmentIndex);
+            editor.remove("rescan_timestamp_" + treatmentIndex);
+            editor.remove("rescan_accuracy_" + treatmentIndex);
+            editor.remove("rescan_damage_percentage_" + treatmentIndex);
+            editor.putBoolean("has_rescanned_" + treatmentIndex, false);
+            editor.apply();
+            Log.d("Rescan", "✅ Cleared all rescan data");
+        }
+    }
+
+    /**
+     * Show alert when rescan disease doesn't match original disease
+     */
+    private void showDiseaseMismatchAlert(String originalDisease, String newDisease) {
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+        builder.setTitle("Disease Mismatch")
+                .setMessage("You scanned \"" + newDisease + "\" but the original disease was \"" + originalDisease + "\".\n\n" +
+                        "To successfully monitor your treatment progress, please scan the same disease (" + originalDisease + ") that you originally scanned.\n\n" +
+                        "Scanning a different disease will not accurately track the effectiveness of your treatment.")
+                .setPositiveButton("OK", (dialog, which) -> {
+                    dialog.dismiss();
+                    // Refresh the UI to show original data (not the mismatched rescan)
+                    refreshUIAfterMismatch();
+                })
+                .setCancelable(false)
+                .show();
+
+        Log.w("Rescan", "⚠️ Disease mismatch alert shown - rescan data NOT saved");
+    }
+
+    /**
+     * Refresh UI after disease mismatch - show original data, not rescan data
+     */
+    private void refreshUIAfterMismatch() {
+        Log.d("Rescan", "🔄 Refreshing UI after disease mismatch");
+
+        // Clear rescan flag in intent to prevent re-processing
+        getIntent().putExtra("isRescan", false);
+
+        // Reload original data display
+        if (diseaseTitle != null && originalDisease != null) {
+            diseaseTitle.setText(originalDisease);
+        }
+
+        // Hide comparison views and show single severity
+        hideComparisonViews();
+
+        String currentSeverity = originalSeverity;
+        if (severityScale != null && currentSeverity != null && !currentSeverity.isEmpty()) {
+            severityScale.removeAllViews();
+
+            TextView singleSeverity = new TextView(this);
+            singleSeverity.setText(currentSeverity.toLowerCase());
+            singleSeverity.setPadding(
+                    (int)(getResources().getDisplayMetrics().density * 12),
+                    (int)(getResources().getDisplayMetrics().density * 4),
+                    (int)(getResources().getDisplayMetrics().density * 12),
+                    (int)(getResources().getDisplayMetrics().density * 4)
+            );
+            singleSeverity.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+            singleSeverity.setTypeface(getResources().getFont(R.font.poppins));
+            singleSeverity.setTypeface(singleSeverity.getTypeface(), android.graphics.Typeface.BOLD);
+
+            // Use applySeverityStyle for consistent styling
+            applySeverityStyle(singleSeverity, currentSeverity);
+
+            android.widget.LinearLayout.LayoutParams params = new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            severityScale.addView(singleSeverity, params);
+            severityScale.setGravity(android.view.Gravity.CENTER);
+        }
+
+        // Reload treatments for original disease
+        loadDiseaseSpecificTreatments();
+
+        Log.d("Rescan", "✅ UI refreshed - showing original data only");
     }
 
     private void handleDiseaseComparison(String oldDisease, String newDisease, String oldSeverity, String newSeverity) {
@@ -1244,8 +1464,8 @@ public class Rescan extends AppCompatActivity {
         // ✅ OPTIMIZED: Check local files FIRST for fastest preview
         File imagesDir = new File(getFilesDir(), "rice_scans");
         if (imagesDir.exists()) {
-            File[] imageFiles = imagesDir.listFiles((dir, name) -> 
-                name.startsWith("scan_" + treatmentIndex + "_") && name.endsWith(".jpg")
+            File[] imageFiles = imagesDir.listFiles((dir, name) ->
+                    name.startsWith("scan_" + treatmentIndex + "_") && name.endsWith(".jpg")
             );
             if (imageFiles != null && imageFiles.length > 0 && imageFiles[0].exists()) {
                 Log.d("Rescan", "✅ Found local image file - loading directly");
@@ -1259,7 +1479,7 @@ public class Rescan extends AppCompatActivity {
                 }
             }
         }
-        
+
         // ✅ Check local thumbnail
         File thumbnailsDir = new File(getFilesDir(), "thumbnails");
         if (thumbnailsDir.exists()) {
@@ -1286,7 +1506,7 @@ public class Rescan extends AppCompatActivity {
         if (localPath == null || localPath.isEmpty()) {
             localPath = treatmentPrefs.getString("local_image_path_" + treatmentIndex, null);
         }
-        
+
         // ✅ Check local path from SharedPreferences FIRST (faster than Firebase)
         if (localPath != null && !localPath.isEmpty()) {
             Log.d("Rescan", "📂 Loading from local path (SharedPreferences)");
@@ -1456,12 +1676,12 @@ public class Rescan extends AppCompatActivity {
                     } else {
                         Log.e("Rescan", "❌ firebaseImageUrl is NULL/EMPTY in Firestore document");
                         Log.e("Rescan", "Checking local files as final fallback before showing error...");
-                        
+
                         // ✅ FINAL CHECK: Try local files one more time before giving up
                         File imagesDir = new File(getFilesDir(), "rice_scans");
                         if (imagesDir.exists()) {
-                            File[] imageFiles = imagesDir.listFiles((dir, name) -> 
-                                name.startsWith("scan_" + treatmentIndex + "_") && name.endsWith(".jpg")
+                            File[] imageFiles = imagesDir.listFiles((dir, name) ->
+                                    name.startsWith("scan_" + treatmentIndex + "_") && name.endsWith(".jpg")
                             );
                             if (imageFiles != null && imageFiles.length > 0 && imageFiles[0].exists()) {
                                 Log.d("Rescan", "✅ Found local image file in final check!");
@@ -1475,7 +1695,7 @@ public class Rescan extends AppCompatActivity {
                                 }
                             }
                         }
-                        
+
                         // Check thumbnail too
                         File thumbnailsDir = new File(getFilesDir(), "thumbnails");
                         if (thumbnailsDir.exists()) {
@@ -1492,7 +1712,7 @@ public class Rescan extends AppCompatActivity {
                                 }
                             }
                         }
-                        
+
                         // Only show error if truly no image found
                         Log.e("Rescan", "❌ No image found in Firestore OR local storage");
                         runOnUiThread(() -> {
@@ -1799,12 +2019,33 @@ public class Rescan extends AppCompatActivity {
     }
 
     private String[] getTreatmentSteps(String diseaseName, String severity) {
-        if (diseaseName == null || severity == null) {
+        if (diseaseName == null || diseaseName.isEmpty()) {
+            Log.w("Rescan", "⚠️ Disease name is null or empty, using default treatments");
             return getDefaultTreatments();
         }
 
-        String diseaseKey = diseaseName.toLowerCase().trim();
-        String severityKey = severity.toLowerCase().trim();
+        // Normalize severity - handle null, empty, or various formats
+        String severityKey = "moderate"; // Default severity
+        if (severity != null && !severity.isEmpty()) {
+            severityKey = severity.toLowerCase().trim();
+            // Handle common variations
+            if (severityKey.contains("mild")) {
+                severityKey = "mild";
+            } else if (severityKey.contains("moderate")) {
+                severityKey = "moderate";
+            } else if (severityKey.contains("severe")) {
+                severityKey = "severe";
+            } else {
+                // Unknown severity, default to moderate
+                Log.w("Rescan", "⚠️ Unknown severity format: '" + severity + "', defaulting to moderate");
+                severityKey = "moderate";
+            }
+        } else {
+            Log.w("Rescan", "⚠️ Severity is null or empty, defaulting to moderate");
+        }
+
+        // Normalize disease name - remove extra spaces, convert to lowercase
+        String diseaseKey = diseaseName.toLowerCase().trim().replaceAll("\\s+", " ");
 
         // ✅ DEBUG: Log what we're trying to match
         Log.d("Rescan", "════════════════════════════════");
@@ -1865,8 +2106,9 @@ public class Rescan extends AppCompatActivity {
             }
         }
 
-        // LEAF BLAST
-        if (diseaseKey.contains("leaf") && diseaseKey.contains("blast")) {
+        // RICE BLAST / LEAF BLAST
+        if ((diseaseKey.contains("rice") && diseaseKey.contains("blast")) ||
+                (diseaseKey.contains("leaf") && diseaseKey.contains("blast"))) {
             if (severityKey.equals("mild")) {
                 return new String[] {
                         "I-spray ng potassium silicate (2%) o compost tea kada 7 araw, 3 beses.",
@@ -2406,7 +2648,7 @@ public class Rescan extends AppCompatActivity {
 
         // Set timestamp
         if (dateTime != null) {
-            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MMM d, yyyy - h:mm a", java.util.Locale.getDefault());
+            java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MMMM d, yyyy - h:mm a", java.util.Locale.getDefault());
             dateTime.setText(sdf.format(new java.util.Date(displayTimestamp)));
         }
     }
@@ -2554,7 +2796,7 @@ public class Rescan extends AppCompatActivity {
 
         // Build confirmation dialog
         new android.app.AlertDialog.Builder(this)
-                .setTitle("Mark Treatment Step as Complete?")   
+                .setTitle("Mark Treatment Step as Complete?")
                 .setMessage("Step " + finalStepNumber + ": " + finalStepText + "\n\n⚠️ Warning: Hindi na ito puwedeng maibalik at mabago. Sigurado ka bang tapos mo na ang hakbang na ito sa paggamot?")
                 .setPositiveButton("Oo, nagawa na", (dialog, which) -> {
                     // User confirmed - check the box
@@ -2664,7 +2906,7 @@ public class Rescan extends AppCompatActivity {
         if (!isTreated) {
             saveCheckboxStates();
         }
-        
+
         if (isFromHistory) {
             // Just finish to go back to existing Nav_History in stack
             super.onBackPressed();

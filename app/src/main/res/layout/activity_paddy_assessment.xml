@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!-- Main dialog content -->
+    <LinearLayout
+        android:id="@+id/maincontent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:paddingTop="48dp"
+        android:background="@drawable/dialog_background"
+        android:gravity="center_horizontal"
+        android:layout_marginTop="60dp">
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/PaddyAssessment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Paddy Assessment"
+            android:fontFamily="@font/poppins"
+            android:textSize="22sp"
+            android:textColor="#FF9800"
+            android:textStyle="bold"
+            android:layout_marginTop="50dp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Question 1: BLB -->
+        <LinearLayout
+            android:id="@+id/layout_assessment_blb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="10dp">
+
+            <TextView
+                android:id="@+id/assess_blb"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nagkaroon ba ng malakas na ulan o hangin bago lumitaw ang problema?"
+                android:fontFamily="@font/poppins"
+                android:textSize="12sp"
+                android:textColor="#333333"
+                android:textStyle="bold"
+                android:layout_marginBottom="-2dp" />
+
+            <RadioGroup
+                android:id="@+id/radio_group_blb"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_gravity="center_horizontal">
+
+                <RadioButton
+                    android:id="@+id/radio_blb_oo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="70dp"
+                    android:text="Oo"
+                    android:fontFamily="@font/poppins"
+                    android:textSize="12sp" />
+
+                <RadioButton
+                    android:id="@+id/radio_blb_hindi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hindi"
+                    android:fontFamily="@font/poppins"
+                    android:textSize="12sp" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <!-- Question 2: BS -->
+        <LinearLayout
+            android:id="@+id/layout_assessment_bs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="10dp">
+
+            <TextView
+                android:id="@+id/assess_bs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nagkulang ba ang pataba, lalo na ang nitrogen o potassium, nitong mga nakaraang linggo?"
+                android:fontFamily="@font/poppins"
+                android:textSize="12sp"
+                android:textColor="#333333"
+                android:textStyle="bold"
+                android:layout_marginBottom="-2dp" />
+
+            <RadioGroup
+                android:id="@+id/radio_group_bs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_gravity="center_horizontal">
+
+                <RadioButton
+                    android:id="@+id/radio_bs_oo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="70dp"
+                    android:text="Oo"
+                    android:fontFamily="@font/poppins"
+                    android:textSize="12sp" />
+
+                <RadioButton
+                    android:id="@+id/radio_bs_hindi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hindi"
+                    android:fontFamily="@font/poppins"
+                    android:textSize="12sp" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <!-- Question 3: RB -->
+        <LinearLayout
+            android:id="@+id/layout_assessment_rb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="10dp">
+
+            <TextView
+                android:id="@+id/assess_rb"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nagkaroon ba ng malamig at mahalumigmig na panahon (fog/mist) nitong mga nakaraang araw?"
+                android:fontFamily="@font/poppins"
+                android:textSize="12sp"
+                android:textColor="#333333"
+                android:textStyle="bold"
+                android:layout_marginBottom="-2dp" />
+
+            <RadioGroup
+                android:id="@+id/radio_group_rb"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_gravity="center_horizontal">
+
+                <RadioButton
+                    android:id="@+id/radio_bs_rb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="70dp"
+                    android:text="Oo"
+                    android:fontFamily="@font/poppins"
+                    android:textSize="12sp" />
+
+                <RadioButton
+                    android:id="@+id/radio_rb_hindi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hindi"
+                    android:fontFamily="@font/poppins"
+                    android:textSize="12sp" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <!-- Question 4: SB -->
+        <LinearLayout
+            android:id="@+id/layout_assessment_sb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="10dp">
+
+            <TextView
+                android:id="@+id/assess_sb"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hindi ba agad natutuyo ang ilalim ng mga dahon pagkatapos ng ulan o pagdidilig?"
+                android:fontFamily="@font/poppins"
+                android:textSize="12sp"
+                android:textColor="#333333"
+                android:textStyle="bold"
+                android:layout_marginBottom="-2dp" />
+
+                <RadioGroup
+                    android:id="@+id/radio_group_sb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_gravity="center_horizontal">
+
+                    <RadioButton
+                        android:id="@+id/radio_sb_oo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="70dp"
+                        android:text="Oo"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="12sp" />
+
+                    <RadioButton
+                        android:id="@+id/radio_sb_hindi"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hindi"
+                        android:fontFamily="@font/poppins"
+                        android:textSize="12sp" />
+                </RadioGroup>
+        </LinearLayout>
+
+        <!-- Question 5: Tungro -->
+        <LinearLayout
+            android:id="@+id/layout_assessment_tungro"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:id="@+id/assess_tungro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nakakita ka ba ng mga leafhopper sa iyong palayan?"
+                android:fontFamily="@font/poppins"
+                android:textSize="12sp"
+                android:textColor="#333333"
+                android:textStyle="bold"
+                android:layout_marginBottom="-2dp" />
+
+            <RadioGroup
+                android:id="@+id/radio_group_tungro"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_gravity="center_horizontal">
+
+                <RadioButton
+                    android:id="@+id/radio_tungro_oo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="70dp"
+                    android:text="Oo"
+                    android:fontFamily="@font/poppins"
+                    android:textSize="12sp" />
+
+                <RadioButton
+                    android:id="@+id/radio_tungro_hindi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hindi"
+                    android:fontFamily="@font/poppins"
+                    android:textSize="12sp" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <!-- Continue Button -->
+        <Button
+            android:id="@+id/btn_continue"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:fontFamily="@font/poppins"
+            android:text="Get Results"
+            android:textSize="18sp"
+            android:textColor="#111827"
+            android:textStyle="bold"
+            android:textAllCaps="false"
+            android:background="@drawable/button" />
+
+    </LinearLayout>
+
+    <!-- Check icon container positioned at the top center -->
+    <FrameLayout
+        android:layout_width="128dp"
+        android:layout_height="128dp"
+        android:layout_centerHorizontal="true"
+        android:layout_alignTop="@id/maincontent"
+        android:layout_marginTop="-59dp"
+        android:elevation="8dp">
+
+        <ImageView
+            android:id="@+id/ic_alert_check"
+            android:layout_width="128dp"
+            android:layout_height="128dp"
+            android:layout_gravity="center"
+            android:src="@drawable/alert_check"
+            android:scaleType="fitCenter"
+            android:contentDescription="Success check mark" />
+
+    </FrameLayout>
+
+</RelativeLayout>

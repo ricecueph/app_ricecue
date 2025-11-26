@@ -29,34 +29,34 @@
             android:layout_marginBottom="16dp" />
 
         <!-- Accuracy Row -->
-<!--        <LinearLayout-->
-<!--            android:id="@+id/layoutaccuracy"-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="wrap_content"-->
-<!--            android:orientation="horizontal"-->
-<!--            android:layout_marginBottom="8dp">-->
+        <!--        <LinearLayout-->
+        <!--            android:id="@+id/layoutaccuracy"-->
+        <!--            android:layout_width="match_parent"-->
+        <!--            android:layout_height="wrap_content"-->
+        <!--            android:orientation="horizontal"-->
+        <!--            android:layout_marginBottom="8dp">-->
 
-<!--            <TextView-->
-<!--                android:layout_width="wrap_content"-->
-<!--                android:layout_height="wrap_content"-->
-<!--                android:fontFamily="@font/poppins"-->
-<!--                android:text="Accuracy:"-->
-<!--                android:textSize="16sp"-->
-<!--                android:textColor="#333333"-->
-<!--                android:textStyle="bold" />-->
+        <!--            <TextView-->
+        <!--                android:layout_width="wrap_content"-->
+        <!--                android:layout_height="wrap_content"-->
+        <!--                android:fontFamily="@font/poppins"-->
+        <!--                android:text="Accuracy:"-->
+        <!--                android:textSize="16sp"-->
+        <!--                android:textColor="#333333"-->
+        <!--                android:textStyle="bold" />-->
 
-<!--            <TextView-->
-<!--                android:id="@+id/tv_accuracy"-->
-<!--                android:layout_width="wrap_content"-->
-<!--                android:layout_height="wrap_content"-->
-<!--                android:text="99%"-->
-<!--                android:fontFamily="@font/poppins"-->
-<!--                android:textStyle="bold"-->
-<!--                android:textSize="16sp"-->
-<!--                android:textColor="#136232"-->
-<!--                android:layout_marginStart="16dp" />-->
+        <!--            <TextView-->
+        <!--                android:id="@+id/tv_accuracy"-->
+        <!--                android:layout_width="wrap_content"-->
+        <!--                android:layout_height="wrap_content"-->
+        <!--                android:text="99%"-->
+        <!--                android:fontFamily="@font/poppins"-->
+        <!--                android:textStyle="bold"-->
+        <!--                android:textSize="16sp"-->
+        <!--                android:textColor="#136232"-->
+        <!--                android:layout_marginStart="16dp" />-->
 
-<!--        </LinearLayout>-->
+        <!--        </LinearLayout>-->
 
         <!-- Severity Row -->
         <LinearLayout

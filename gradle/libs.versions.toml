@@ -19,8 +19,7 @@ constraintlayout = "2.2.1"
 otpview = "1.1.2"
 pinview = "1.4.4"
 firebaseInappmessaging = "21.0.2"
-tflite = "2.9.0"
-tfliteSupport = "0.4.0"
+onnxruntime = "1.18.0"
 # firebaseCrashlyticsBuildtools = "3.0.5"
 
 [libraries]
@@ -53,8 +52,7 @@ mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "
 otpview = { module = "com.github.aabhasr1:OtpView", version.ref = "otpview" }
 pinview = { module = "io.github.chaosleung:pinview", version.ref = "pinview" }
 firebase-inappmessaging = { group = "com.google.firebase", name = "firebase-inappmessaging", version.ref = "firebaseInappmessaging" }
-tensorflow-lite = { module = "org.tensorflow:tensorflow-lite", version.ref = "tflite" }
-tensorflow-lite-support = { module = "org.tensorflow:tensorflow-lite-support", version.ref = "tfliteSupport" }
+onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
 # Remove this line - it's a build tool, not a runtime dependency
 # firebase-crashlytics-buildtools = { group = "com.google.firebase", name = "firebase-crashlytics-buildtools", version.ref = "firebaseCrashlyticsBuildtools" }
 

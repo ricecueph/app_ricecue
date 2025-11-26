@@ -1,0 +1,5 @@
+bacterial_leaf_blight
+brown_spot
+rice_blast
+sheath_blight
+tungro
